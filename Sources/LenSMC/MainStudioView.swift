@@ -962,12 +962,10 @@ struct MainStudioView: View {
     }
 
     private func thermalModeTile(key: String, title: String, icon: String, tint: Color, isActive: Bool) -> some View {
-        Button {
-            if bridge.features.smartFanControl {
-                bridge.setSmartFanMode(key)
-            } else {
-                bridge.showThermalOSD(rawMode: bridge.thermalModeRaw)
-            }
+        let canSwitch = bridge.isDriverConnected && (bridge.features.smartFanControl || bridge.features.dytcTelemetry)
+        return Button {
+            guard canSwitch else { return }
+            bridge.setThermalMode(key)
         } label: {
             HStack(spacing: 10) {
                 ZStack {
@@ -982,7 +980,7 @@ struct MainStudioView: View {
                     Text(title)
                         .font(.system(size: 12.5, weight: .semibold))
                         .foregroundColor(isActive ? .white : PlomaPalette.textSecondary)
-                    Text(isActive ? t.onLabel : "DYTC")
+                    Text(isActive ? t.onLabel : (bridge.dytcRevision.isEmpty ? "DYTC" : bridge.dytcRevision))
                         .font(.system(size: 10, weight: .medium))
                         .foregroundColor(isActive ? tint : PlomaPalette.textMuted)
                 }
@@ -997,6 +995,7 @@ struct MainStudioView: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(isActive ? tint.opacity(0.55) : PlomaPalette.border, lineWidth: 1.1)
             )
+            .opacity(canSwitch ? 1.0 : 0.45)
         }
         .buttonStyle(.plain)
     }
