@@ -12,7 +12,7 @@ struct LenOSDPayload: Equatable {
     let isActive: Bool
 }
 
-/// Liquid Glass Floating HUD/OSD overlay for hardware hotkey notifications
+/// Instant, race-free floating Liquid Glass HUD/OSD overlay for hardware hotkey notifications
 /// (Keyboard Backlight, Fn+Q Thermal Modes, FnLock, Camera, Mic Mute, Touchpad, Yoga Mode).
 final class OSDManager {
     static let shared = OSDManager()
@@ -20,6 +20,7 @@ final class OSDManager {
     private var panel: NSPanel?
     private var hostingView: NSHostingView<LenOSDView>?
     private var hideWorkItem: DispatchWorkItem?
+    private var generation: UInt64 = 0
 
     private init() {}
 
@@ -32,27 +33,33 @@ final class OSDManager {
         maxLevel: Int? = nil,
         isActive: Bool = true
     ) {
-        DispatchQueue.main.async { [weak self] in
-            self?.presentOnMain(
-                LenOSDPayload(
-                    icon: icon,
-                    title: title,
-                    subtitle: subtitle,
-                    accentColor: accent,
-                    level: level,
-                    maxLevel: maxLevel,
-                    isActive: isActive
-                )
-            )
+        let payload = LenOSDPayload(
+            icon: icon,
+            title: title,
+            subtitle: subtitle,
+            accentColor: accent,
+            level: level,
+            maxLevel: maxLevel,
+            isActive: isActive
+        )
+        if Thread.isMainThread {
+            presentOnMain(payload)
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.presentOnMain(payload)
+            }
         }
     }
 
     private func presentOnMain(_ payload: LenOSDPayload) {
         hideWorkItem?.cancel()
+        hideWorkItem = nil
+        generation &+= 1
+        let currentGen = generation
 
         let hudView = LenOSDView(payload: payload)
-        let width: CGFloat = 296
-        let height: CGFloat = payload.level != nil ? 96 : 80
+        let width: CGFloat = 304
+        let height: CGFloat = 94
 
         if panel == nil {
             let p = NSPanel(
@@ -64,10 +71,11 @@ final class OSDManager {
             p.isOpaque = false
             p.backgroundColor = .clear
             p.hasShadow = true
-            p.level = .screenSaver
+            p.level = .statusBar
             p.ignoresMouseEvents = true
-            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
+            p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
             p.isReleasedWhenClosed = false
+            p.hidesOnDeactivate = false
             p.appearance = NSAppearance(named: .darkAqua)
             panel = p
         }
@@ -89,36 +97,32 @@ final class OSDManager {
             let vf = screen.visibleFrame
             let x = round(vf.midX - width / 2.0)
             let y = round(vf.minY + 86.0)
-            panel.setFrame(NSRect(x: x, y: y, width: width, height: height), display: true)
+            panel.setFrame(NSRect(x: x, y: y, width: width, height: height), display: false)
         }
 
-        if !panel.isVisible {
-            panel.alphaValue = 0
-            panel.orderFrontRegardless()
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.16
-                ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
-                panel.animator().alphaValue = 1.0
-            }
-        } else {
-            panel.alphaValue = 1.0
-            panel.orderFrontRegardless()
+        // Immediately cancel any in-flight fade-out animation and force crisp redraw
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = 0
+            panel.animator().alphaValue = 1.0
         }
+        panel.alphaValue = 1.0
+        hostingView?.layoutSubtreeIfNeeded()
+        panel.orderFrontRegardless()
+        panel.displayIfNeeded()
 
         let work = DispatchWorkItem { [weak self] in
-            guard let panel = self?.panel else { return }
+            guard let self = self, self.generation == currentGen, let panel = self.panel else { return }
             NSAnimationContext.runAnimationGroup({ ctx in
-                ctx.duration = 0.24
+                ctx.duration = 0.22
                 ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
                 panel.animator().alphaValue = 0.0
-            }, completionHandler: {
-                if panel.alphaValue <= 0.02 {
-                    panel.orderOut(nil)
-                }
+            }, completionHandler: { [weak self] in
+                guard let self = self, self.generation == currentGen else { return }
+                panel.orderOut(nil)
             })
         }
         hideWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.65, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.55, execute: work)
     }
 }
 
@@ -133,7 +137,7 @@ private struct LenOSDView: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .fill(obsidian.opacity(0.92))
+                .fill(obsidian.opacity(0.94))
                 .overlay(
                     RadialGradient(
                         colors: [payload.accentColor.opacity(0.24), Color.clear],

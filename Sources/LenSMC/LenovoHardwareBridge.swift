@@ -127,6 +127,7 @@ final class LenovoHardwareBridge: ObservableObject {
     private var pulseWorkItem: DispatchWorkItem?
     private var isSleeping = false
     private var workspaceObservers: [NSObjectProtocol] = []
+    private var recentEvents: [String] = []
 
     init() {
         if let saved = UserDefaults.standard.string(forKey: "LenSMC.language"),
@@ -293,15 +294,29 @@ final class LenovoHardwareBridge: ObservableObject {
               let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, port, 0) else {
             return false
         }
-        let ret = IOConnectSetNotificationPort(connect, UInt32(kLenSMCUCNotificationType), CFMachPortGetPort(port), 0)
-        guard ret == kIOReturnSuccess else {
-            CFMachPortInvalidate(port)
-            return false
-        }
         notificationPort = port
         notificationSource = source
-        DispatchQueue.main.async {
+        // Add to main run loop BEFORE registering with kernel so no initial event is missed or queued
+        if Thread.isMainThread {
             CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        } else {
+            DispatchQueue.main.sync {
+                CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+            }
+        }
+        let ret = IOConnectSetNotificationPort(connect, UInt32(kLenSMCUCNotificationType), CFMachPortGetPort(port), 0)
+        guard ret == kIOReturnSuccess else {
+            if Thread.isMainThread {
+                CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+            } else {
+                DispatchQueue.main.sync {
+                    CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+                }
+            }
+            CFMachPortInvalidate(port)
+            notificationPort = nil
+            notificationSource = nil
+            return false
         }
         return true
     }
@@ -593,38 +608,44 @@ final class LenovoHardwareBridge: ObservableObject {
     // MARK: - Hardware Hotkey Notifications (100% Localized HUD)
 
     func receiveNotification(event: UInt32, data: UInt32) {
-        DispatchQueue.main.async { [weak self] in
-            self?.triggerHotkeyPulse()
-        }
+        let stamp = String(format: "ev=0x%02X data=0x%02X", event, data)
+        if recentEvents.count >= 12 { recentEvents.removeFirst() }
+        recentEvents.append(stamp)
+
+        triggerHotkeyPulse()
 
         // Handle Lenovo Star / Controls button immediately
         if (providerClass != "ThinkVPC" && event == 0x00 && data == 0x02) ||
            (providerClass == "ThinkVPC" && event == 0x1311) {
-            DispatchQueue.main.async { [weak self] in
-                self?.onOpenStudioRequested?()
-            }
+            onOpenStudioRequested?()
             return
         }
 
-        // Handle IdeaVPC keyboard backlight immediately using exact kernel notification payload (0=Off, 1=Low, 2=Max)
+        // Handle IdeaVPC keyboard backlight IMMEDIATELY on main thread (0 ms latency!)
+        // Kernel sends exact level in low nibble (0=Off, 1=Low/Mírné, 2=Max), bit 0x10 = silent auto-restore
         if providerClass != "ThinkVPC" && (event == 0x01 || event == 0x0C) {
-            // Bit 0x10 indicates automatic backlight stimulation (silent restore), skip HUD
             if (data & 0x10) != 0 { return }
             let exactLevel = max(0, min(2, Int(data & 0x0F)))
-            DispatchQueue.main.async { [weak self] in
-                guard let self = self else { return }
-                self.backlightLevel = exactLevel
-                if self.showOSD {
-                    self.showBacklightOSD(level: exactLevel)
-                }
+            self.backlightLevel = exactLevel
+            if self.showOSD {
+                self.showBacklightOSD(level: exactLevel)
             }
             return
         }
 
-        // Refresh hardware state on hardwareQueue so new EC/DYTC/FnLock values are read before showing HUD
+        // Handle IdeaVPC FnLock IMMEDIATELY on main thread (data = 0/1)
+        if providerClass != "ThinkVPC" && event == 0x11 {
+            let enabled = (data != 0)
+            self.fnLockMode = enabled
+            if self.showOSD {
+                self.showFnLockOSD(enabled: enabled)
+            }
+            return
+        }
+
+        // For Fn+Q thermal & other events, refresh registry state quickly without blocking main thread
         hardwareQueue.async { [weak self] in
             guard let self = self else { return }
-            Thread.sleep(forTimeInterval: 0.06)
             self.readDriverAndSensors(triggerUpdate: true)
 
             DispatchQueue.main.async {
@@ -867,6 +888,9 @@ final class LenovoHardwareBridge: ObservableObject {
         if let cpu = cpuTempC { lines.append(String(format: "CPU Temp: %.1f °C (%@)", cpu, cpuSensorKey)) }
         if let batT = batteryTempC { lines.append(String(format: "Battery Temp: %.1f °C", batT)) }
         lines.append("Battery: \(battery.percent)% | Health: \(battery.healthPercent.map { String(format: "%.1f%%", $0) } ?? "N/A") | Cycles: \(battery.cycleCount.map(String.init) ?? "N/A")")
+        if !recentEvents.isEmpty {
+            lines.append("Recent EC Events: \(recentEvents.joined(separator: ", "))")
+        }
         return lines.joined(separator: "\n")
     }
 
