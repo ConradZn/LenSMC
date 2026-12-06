@@ -59,7 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         button.toolTip = "LenSMC · \(bridge.effectiveModelName)"
     }
 
-    // MARK: - Floating Ploma Glass Menu Panel
+    // MARK: - Floating Glass Menu Panel
 
     private func setupMenuPanel() {
         let rootView = MenuBarPopoverView(
@@ -180,7 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    // MARK: - Main Ploma Studio Window
+    // MARK: - Main Studio Window
 
     func openStudioWindow() {
         if let win = studioWindow {
@@ -195,7 +195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let hosting = NSHostingController(rootView: content)
 
         let win = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 860, height: 610),
+            contentRect: NSRect(x: 0, y: 0, width: 920, height: 630),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered,
             defer: false
@@ -206,7 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         win.isMovableByWindowBackground = true
         win.backgroundColor = NSColor(red: 0.0275, green: 0.0353, blue: 0.0510, alpha: 1.0)
         win.appearance = NSAppearance(named: .darkAqua)
-        win.minSize = NSSize(width: 820, height: 580)
+        win.minSize = NSSize(width: 880, height: 590)
         win.isReleasedWhenClosed = false
         win.delegate = self
         win.contentViewController = hosting

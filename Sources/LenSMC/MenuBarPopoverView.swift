@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Compact Ploma Glass menu bar popover anchored below the L✦ status item.
+/// Compact Glass menu bar popover anchored below the L✦ status item.
 struct MenuBarPopoverView: View {
     @ObservedObject var bridge: LenovoHardwareBridge
     let onOpenStudio: () -> Void
@@ -10,7 +10,7 @@ struct MenuBarPopoverView: View {
 
     var body: some View {
         ZStack {
-            // Subtle Ploma obsidian + violet corner ambient glow
+            // Subtle obsidian + violet corner ambient glow
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .fill(PlomaPalette.obsidian.opacity(0.94))
                 .overlay(
@@ -95,7 +95,7 @@ struct MenuBarPopoverView: View {
                     )
                 }
 
-                // Keyboard Backlight 3-Level Ploma Segmented Control
+                // Keyboard Backlight 3-Level Segmented Control
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Image(systemName: "keyboard.badge.ellipsis")

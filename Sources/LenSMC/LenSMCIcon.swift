@@ -2,9 +2,9 @@ import AppKit
 import SwiftUI
 import CoreGraphics
 
-/// Renders the Ploma-family geometric "L" + 4-point violet sparkle logo for LenSMC:
-/// - Menu bar: crisp geometric "L", with the Ploma violet 4-point star lighting up on active hardware events / performance mode
-/// - App & Window icon: deep obsidian (#07090D) + violet radial glow (#B448FA / #7C5CFF) + pure white (#F8F8FA) "L" + violet sparkle star
+/// Renders the custom sculpted "L" + dual-sparkle violet star logo for LenSMC:
+/// - Menu bar: refined curved geometric "L" with a violet 4-point star when the driver is active
+/// - App & Window icon: deep obsidian (#07090D) + violet radial glow + sculpted pearl-white "L" + violet constellation stars
 enum LenSMCIcon {
     private static func mapPoint(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {
         let sx = rect.width / 64.0
@@ -12,60 +12,74 @@ enum LenSMCIcon {
         return CGPoint(x: rect.minX + x * sx, y: rect.minY + (64.0 - y) * sy)
     }
 
-    /// Geometric Bauhaus "L" path matching Ploma Studio's exact 5.2-unit stroke weight & visual footprint.
+    /// Sculpted architectural "L" monogram with smooth superellipse outer/inner bend and rounded caps.
     static func makeLPath(in rect: CGRect) -> CGPath {
         let p = CGMutablePath()
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
 
-        // Crisp geometric L: vertical stem (x: 16..21.4, y: 21..52) + horizontal foot (x: 16..39.5, y: 46.6..52)
-        p.move(to: pt(16.0, 21.0))
-        p.addLine(to: pt(21.4, 21.0))
-        p.addLine(to: pt(21.4, 46.6))
-        p.addLine(to: pt(39.5, 46.6))
-        p.addLine(to: pt(39.5, 52.0))
-        p.addLine(to: pt(16.0, 52.0))
+        // Top rounded cap (stem x: 15.2..22.2, top apex y = 14.5)
+        p.move(to: pt(15.2, 18.0))
+        p.addCurve(to: pt(18.7, 14.5), control1: pt(15.2, 15.9), control2: pt(16.7, 14.5))
+        p.addCurve(to: pt(22.2, 18.0), control1: pt(20.7, 14.5), control2: pt(22.2, 15.9))
+
+        // Inner vertical stem down into smooth inner curve
+        p.addLine(to: pt(22.2, 37.8))
+        p.addCurve(to: pt(28.6, 44.2), control1: pt(22.2, 42.0), control2: pt(24.4, 44.2))
+
+        // Inner horizontal foot right to rounded right cap (foot y: 44.2..51.2, right apex x = 46.8)
+        p.addLine(to: pt(43.3, 44.2))
+        p.addCurve(to: pt(46.8, 47.7), control1: pt(45.4, 44.2), control2: pt(46.8, 45.7))
+        p.addCurve(to: pt(43.3, 51.2), control1: pt(46.8, 49.7), control2: pt(45.4, 51.2))
+
+        // Outer bottom foot left into deep smooth superellipse corner
+        p.addLine(to: pt(27.6, 51.2))
+        p.addCurve(to: pt(15.2, 38.8), control1: pt(19.6, 51.2), control2: pt(15.2, 46.8))
+
+        // Outer vertical stem back to top
+        p.addLine(to: pt(15.2, 18.0))
         p.closeSubpath()
 
         return p
     }
 
-    /// Exact Ploma Studio 4-point sparkle star path centered at (48, 18.5) in 64x64 grid.
-    static func makeStarPath(in rect: CGRect) -> CGPath {
+    /// Reusable 4-point sparkle star path centered at (cx, cy) with outer radius r in 64x64 grid.
+    static func makeStarPath(cx: CGFloat, cy: CGFloat, r: CGFloat, in rect: CGRect) -> CGPath {
         let p = CGMutablePath()
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
+        let k = r * 0.255
 
-        p.move(to: pt(48.0, 11.0))
-        p.addCurve(to: pt(55.5, 18.5), control1: pt(48.0, 16.5), control2: pt(50.0, 18.5))
-        p.addCurve(to: pt(48.0, 26.0), control1: pt(50.0, 18.5), control2: pt(48.0, 20.5))
-        p.addCurve(to: pt(40.5, 18.5), control1: pt(48.0, 20.5), control2: pt(46.0, 18.5))
-        p.addCurve(to: pt(48.0, 11.0), control1: pt(46.0, 18.5), control2: pt(48.0, 16.5))
+        p.move(to: pt(cx, cy - r))
+        p.addCurve(to: pt(cx + r, cy), control1: pt(cx, cy - k), control2: pt(cx + k, cy))
+        p.addCurve(to: pt(cx, cy + r), control1: pt(cx + k, cy), control2: pt(cx, cy + k))
+        p.addCurve(to: pt(cx - r, cy), control1: pt(cx, cy + k), control2: pt(cx - k, cy))
+        p.addCurve(to: pt(cx, cy - r), control1: pt(cx - k, cy), control2: pt(cx, cy - k))
         p.closeSubpath()
 
         return p
     }
 
-    static func drawVioletStar(in ctx: CGContext, rect: CGRect, cs: CGColorSpace) {
-        let starPath = makeStarPath(in: rect)
+    static func drawVioletStar(cx: CGFloat, cy: CGFloat, r: CGFloat, alpha: CGFloat = 1.0, in ctx: CGContext, rect: CGRect, cs: CGColorSpace) {
+        let starPath = makeStarPath(cx: cx, cy: cy, r: r, in: rect)
         ctx.saveGState()
         ctx.addPath(starPath)
         ctx.clip()
 
         let starColors = [
-            CGColor(colorSpace: cs, components: [0.545, 0.431, 1.000, 1.0])!, // #8B6EFF
-            CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, 1.0])!, // #B448FA
-            CGColor(colorSpace: cs, components: [0.863, 0.608, 1.000, 1.0])!  // #DC9BFF
+            CGColor(colorSpace: cs, components: [0.545, 0.431, 1.000, alpha])!, // #8B6EFF
+            CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, alpha])!, // #B448FA
+            CGColor(colorSpace: cs, components: [0.890, 0.680, 1.000, alpha])!  // #E3ADFF
         ] as CFArray
-        let starGrad = CGGradient(colorsSpace: cs, colors: starColors, locations: [0.0, 0.52, 1.0])!
+        let starGrad = CGGradient(colorsSpace: cs, colors: starColors, locations: [0.0, 0.50, 1.0])!
         ctx.drawLinearGradient(
             starGrad,
-            start: mapPoint(40.5, 11.0, in: rect),
-            end: mapPoint(55.5, 26.0, in: rect),
+            start: mapPoint(cx - r, cy - r, in: rect),
+            end: mapPoint(cx + r, cy + r, in: rect),
             options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
         )
         ctx.restoreGState()
     }
 
-    /// Menu bar icon: crisp geometric "L" + Ploma violet star when connected/active or pulsing on hotkey!
+    /// Menu bar icon: crisp sculpted "L" + violet star when driver is active.
     static func menuBarImage(showStar: Bool, isWarning: Bool) -> NSImage {
         let size = NSSize(width: 20, height: 18)
         let img = NSImage(size: size, flipped: false) { rect in
@@ -74,7 +88,7 @@ enum LenSMCIcon {
             ctx.setAllowsAntialiasing(true)
             ctx.setShouldAntialias(true)
 
-            let gridRect = CGRect(x: -1.6, y: -2.6, width: 24.0, height: 24.0)
+            let gridRect = CGRect(x: -1.8, y: -2.6, width: 23.8, height: 23.8)
 
             let lPath = makeLPath(in: gridRect)
             ctx.saveGState()
@@ -84,8 +98,7 @@ enum LenSMCIcon {
             ctx.restoreGState()
 
             if showStar {
-                let starGrid = CGRect(x: -2.8, y: -3.0, width: 25.2, height: 25.2)
-                drawVioletStar(in: ctx, rect: starGrid, cs: cs)
+                drawVioletStar(cx: 45.5, cy: 21.5, r: 9.8, in: ctx, rect: gridRect, cs: cs)
             } else if isWarning {
                 let dotRect = CGRect(x: rect.maxX - 5.2, y: 1.5, width: 4.2, height: 4.2)
                 ctx.addEllipse(in: dotRect)
@@ -98,7 +111,7 @@ enum LenSMCIcon {
         return img
     }
 
-    /// Full-color Ploma-style LenSMC squircle icon (#07090D + violet radial glow + #F8F8FA "L" + violet star).
+    /// Full-color obsidian squircle icon (#07090D + violet radial glow + sculpted pearl-white "L" + violet star constellation).
     static func fullColorNSImage(size: CGFloat) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
@@ -115,37 +128,74 @@ enum LenSMCIcon {
             ctx.addPath(bgPath)
             ctx.clip()
 
+            // Deep obsidian base (#07090D)
             ctx.setFillColor(CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 1.0])!)
             ctx.fill(tileRect)
 
+            // Primary violet radial ambient glow behind the star
             let glowCenter = CGPoint(
-                x: tileRect.minX + tileRect.width * 0.72,
-                y: tileRect.minY + tileRect.height * 0.78
+                x: tileRect.minX + tileRect.width * 0.70,
+                y: tileRect.minY + tileRect.height * 0.72
             )
             let glowColors = [
-                CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, 0.34])!,
-                CGColor(colorSpace: cs, components: [0.486, 0.361, 1.000, 0.16])!,
+                CGColor(colorSpace: cs, components: [0.706, 0.282, 0.980, 0.38])!,
+                CGColor(colorSpace: cs, components: [0.486, 0.361, 1.000, 0.17])!,
                 CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 0.0])!
             ] as CFArray
-            let glowGrad = CGGradient(colorsSpace: cs, colors: glowColors, locations: [0.0, 0.50, 1.0])!
+            let glowGrad = CGGradient(colorsSpace: cs, colors: glowColors, locations: [0.0, 0.48, 1.0])!
             ctx.drawRadialGradient(
                 glowGrad,
                 startCenter: glowCenter,
                 startRadius: 0,
                 endCenter: glowCenter,
-                endRadius: tileRect.width * 0.72,
+                endRadius: tileRect.width * 0.74,
                 options: [.drawsAfterEndLocation]
             )
 
+            // Subtle indigo counter-glow in lower-left corner behind the curve of the L
+            let bottomGlowCenter = CGPoint(
+                x: tileRect.minX + tileRect.width * 0.22,
+                y: tileRect.minY + tileRect.height * 0.20
+            )
+            let bottomGlowColors = [
+                CGColor(colorSpace: cs, components: [0.486, 0.361, 1.000, 0.16])!,
+                CGColor(colorSpace: cs, components: [0.0275, 0.0353, 0.0510, 0.0])!
+            ] as CFArray
+            let bottomGlow = CGGradient(colorsSpace: cs, colors: bottomGlowColors, locations: [0.0, 1.0])!
+            ctx.drawRadialGradient(
+                bottomGlow,
+                startCenter: bottomGlowCenter,
+                startRadius: 0,
+                endCenter: bottomGlowCenter,
+                endRadius: tileRect.width * 0.48,
+                options: [.drawsAfterEndLocation]
+            )
+
+            // Sculpted "L" monogram with subtle pearl-white top-to-bottom sheen
             let lPath = makeLPath(in: tileRect)
+            ctx.saveGState()
             ctx.addPath(lPath)
-            ctx.setFillColor(CGColor(colorSpace: cs, components: [0.973, 0.973, 0.980, 1.0])!)
-            ctx.fillPath()
+            ctx.clip()
+            let lColors = [
+                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // #FFFFFF
+                CGColor(colorSpace: cs, components: [0.945, 0.935, 0.992, 1.0])!  // #F1EEFD
+            ] as CFArray
+            let lGrad = CGGradient(colorsSpace: cs, colors: lColors, locations: [0.0, 1.0])!
+            ctx.drawLinearGradient(
+                lGrad,
+                start: mapPoint(16, 14, in: tileRect),
+                end: mapPoint(46, 52, in: tileRect),
+                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+            )
+            ctx.restoreGState()
 
-            drawVioletStar(in: ctx, rect: tileRect, cs: cs)
+            // Primary 4-point violet star + delicate secondary companion sparkle
+            drawVioletStar(cx: 44.5, cy: 21.5, r: 9.8, alpha: 1.0, in: ctx, rect: tileRect, cs: cs)
+            drawVioletStar(cx: 32.5, cy: 33.0, r: 3.6, alpha: 0.78, in: ctx, rect: tileRect, cs: cs)
 
+            // Crisp translucent inner border
             ctx.addPath(bgPath)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.14])!)
+            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.15])!)
             ctx.setLineWidth(max(1.0, tileRect.width * (1.5 / 64.0)))
             ctx.strokePath()
 
@@ -166,7 +216,7 @@ struct LenSMCIconView: View {
     }
 }
 
-/// Standalone Ploma violet 4-point sparkle star SwiftUI shape for accents and OSD.
+/// Standalone 4-point sparkle star SwiftUI shape for accents and HUD.
 struct PlomaStarShape: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
@@ -174,7 +224,7 @@ struct PlomaStarShape: Shape {
         let cy = rect.midY
         let rx = rect.width * 0.5
         let ry = rect.height * 0.5
-        let k: CGFloat = 0.266
+        let k: CGFloat = 0.255
 
         p.move(to: CGPoint(x: cx, y: rect.minY))
         p.addCurve(

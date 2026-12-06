@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 
-// Fast headless icon export mode used by build_app.sh (renders exact Ploma L✦ .iconset & 1024 PNG)
+// Fast headless icon export mode used by build_app.sh (renders exact L✦ .iconset & 1024 PNG)
 if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-icons" {
     let outDir = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
     let iconsetDir = outDir.appendingPathComponent("AppIcon.iconset", isDirectory: true)
@@ -50,7 +50,7 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-ico
         savePNG(px, to: iconsetDir.appendingPathComponent(name))
     }
     savePNG(1024, to: outDir.appendingPathComponent("icon-1024.png"))
-    print("Rendered Ploma L✦ iconset to \(iconsetDir.path)")
+    print("Rendered L✦ iconset to \(iconsetDir.path)")
     exit(0)
 }
 

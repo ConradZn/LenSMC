@@ -61,7 +61,7 @@ struct MainStudioView: View {
 
             VStack(spacing: 0) {
                 topNavigationBar
-                    .padding(.top, 12)
+                    .padding(.top, 28)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 12)
 
@@ -83,7 +83,7 @@ struct MainStudioView: View {
                 }
             }
         }
-        .frame(minWidth: 820, minHeight: 580)
+        .frame(minWidth: 880, minHeight: 590)
         .preferredColorScheme(.dark)
     }
 
@@ -91,24 +91,26 @@ struct MainStudioView: View {
 
     private var topNavigationBar: some View {
         HStack(spacing: 12) {
-            // Brand mark (spaced past macOS traffic light buttons)
+            // Brand mark
             HStack(spacing: 9) {
-                LenSMCIconView(size: 28)
+                LenSMCIconView(size: 30)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("LenSMC")
-                        .font(.system(size: 14, weight: .bold))
+                        .font(.system(size: 14.5, weight: .bold))
                         .foregroundColor(PlomaPalette.textPrimary)
-                    Text("Ploma Edition")
+                        .lineLimit(1)
+                    Text("developed by ConradZn")
                         .font(.system(size: 9.5, weight: .medium))
                         .foregroundColor(PlomaPalette.lilac.opacity(0.85))
+                        .lineLimit(1)
                 }
             }
-            .padding(.leading, 56)
+            .fixedSize(horizontal: true, vertical: false)
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            // Center Floating Pill Tabs
-            HStack(spacing: 4) {
+            // Center Floating Pill Tabs (single-line, never wraps)
+            HStack(spacing: 3) {
                 ForEach(LenStudioTab.allCases) { tab in
                     let isSelected = (selectedTab == tab)
                     Button {
@@ -116,14 +118,16 @@ struct MainStudioView: View {
                             selectedTab = tab
                         }
                     } label: {
-                        HStack(spacing: 6) {
+                        HStack(spacing: 5) {
                             Image(systemName: tab.icon)
-                                .font(.system(size: 11.5, weight: .semibold))
+                                .font(.system(size: 11, weight: .semibold))
                             Text(tab.title(t))
                                 .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
+                                .lineLimit(1)
                         }
+                        .fixedSize(horizontal: true, vertical: false)
                         .foregroundColor(isSelected ? .white : PlomaPalette.textSecondary)
-                        .padding(.horizontal, 13)
+                        .padding(.horizontal, 12)
                         .padding(.vertical, 7)
                         .background(
                             Capsule(style: .continuous)
@@ -147,10 +151,11 @@ struct MainStudioView: View {
                     .fill(PlomaPalette.surface)
                     .overlay(Capsule(style: .continuous).strokeBorder(PlomaPalette.border, lineWidth: 1))
             )
+            .fixedSize(horizontal: true, vertical: false)
 
-            Spacer()
+            Spacer(minLength: 8)
 
-            // Right: Driver Status + Language Selector
+            // Right: Driver Status + Fully Visible Language Pill
             HStack(spacing: 8) {
                 PlomaStatusBadge(
                     icon: nil,
@@ -158,6 +163,7 @@ struct MainStudioView: View {
                     color: bridge.isDriverConnected ? PlomaPalette.emerald : PlomaPalette.amber,
                     pulsingDot: true
                 )
+                .fixedSize(horizontal: true, vertical: false)
 
                 Menu {
                     ForEach(LenLanguage.allCases) { lang in
@@ -173,21 +179,27 @@ struct MainStudioView: View {
                         }
                     }
                 } label: {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 5) {
                         Image(systemName: "globe")
                             .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(PlomaPalette.lilac)
                         Text(bridge.language.shortCode)
                             .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(PlomaPalette.textPrimary)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 8.5, weight: .bold))
+                            .foregroundColor(PlomaPalette.textSecondary)
                     }
-                    .foregroundColor(PlomaPalette.textPrimary)
-                    .padding(.horizontal, 9)
+                    .padding(.horizontal, 10)
                     .padding(.vertical, 5.5)
                     .background(PlomaPalette.surface, in: Capsule())
-                    .overlay(Capsule().strokeBorder(PlomaPalette.border, lineWidth: 1))
+                    .overlay(Capsule().strokeBorder(PlomaPalette.borderBright, lineWidth: 1))
                 }
                 .menuStyle(.borderlessButton)
-                .fixedSize()
+                .menuIndicator(.hidden)
+                .fixedSize(horizontal: true, vertical: false)
             }
+            .fixedSize(horizontal: true, vertical: false)
         }
     }
 

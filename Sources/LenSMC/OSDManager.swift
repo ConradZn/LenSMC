@@ -12,7 +12,7 @@ struct LenOSDPayload: Equatable {
     let isActive: Bool
 }
 
-/// Ploma Liquid Glass Floating HUD/OSD overlay for hardware hotkey notifications
+/// Liquid Glass Floating HUD/OSD overlay for hardware hotkey notifications
 /// (Keyboard Backlight, Fn+Q Thermal Modes, FnLock, Camera, Mic Mute, Touchpad, Yoga Mode).
 final class OSDManager {
     static let shared = OSDManager()

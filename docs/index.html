@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LenSMC — Lenovo hardware control for macOS, redesigned.</title>
-  <meta name="description" content="Modern macOS companion app for Lenovo laptops running ReYogaSMC.kext / YogaSMC.kext. Accurate model detection (65+ models), Ploma obsidian Bento UI, 100% localized floating HUD overlays, and active maintenance." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1" />
+  <meta name="description" content="Modern macOS companion app for Lenovo laptops running ReYogaSMC.kext / YogaSMC.kext. Accurate model detection (65+ models), modern obsidian Bento UI, 100% localized floating HUD overlays, and active maintenance." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
   <meta name="theme-color" content="#07090D" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,12 +22,12 @@
       --text: #0E1018;
       --text-secondary: #5B5F6E;
       --muted: #7C8091;
-      --ploma-violet: #9E3CE8;
-      --ploma-indigo: #6355D4;
-      --ploma-lilac: #C06BFF;
-      --ploma-green: #16A34A;
-      --ploma-amber: #D97706;
-      --ploma-rose: #E11D48;
+      --accent-violet: #9E3CE8;
+      --accent-indigo: #6355D4;
+      --accent-lilac: #C06BFF;
+      --accent-green: #16A34A;
+      --accent-amber: #D97706;
+      --accent-rose: #E11D48;
       --accent: linear-gradient(120deg, #6355D4 0%, #9E3CE8 52%, #C06BFF 100%);
       --btn-bg: #0E1018;
       --btn-text: #FAFBFD;
@@ -48,12 +48,12 @@
       --text: #F4F4F5;
       --text-secondary: #9698A3;
       --muted: #7A7D8A;
-      --ploma-violet: #B448FA;
-      --ploma-indigo: #7C5CFF;
-      --ploma-lilac: #DC9BFF;
-      --ploma-green: #39D98A;
-      --ploma-amber: #FABA47;
-      --ploma-rose: #FB668B;
+      --accent-violet: #B448FA;
+      --accent-indigo: #7C5CFF;
+      --accent-lilac: #DC9BFF;
+      --accent-green: #39D98A;
+      --accent-amber: #FABA47;
+      --accent-rose: #FB668B;
       --accent: linear-gradient(120deg, #8B6EFF 0%, #B448FA 52%, #DC9BFF 100%);
       --btn-bg: #F8F8FA;
       --btn-text: #07090D;
@@ -74,7 +74,7 @@
     }
     a { color: inherit; text-decoration: none; }
 
-    /* Ambient Ploma Glow */
+    /* Ambient Glow */
     .ambient-glow {
       position: fixed;
       inset: 0;
@@ -181,18 +181,18 @@
       border-radius: 9999px;
       border: 1px solid rgba(180, 72, 250, 0.30);
       background: rgba(180, 72, 250, 0.10);
-      color: var(--ploma-lilac);
+      color: var(--accent-lilac);
       font-size: 12.5px;
       font-weight: 600;
       margin-bottom: 22px;
     }
-    html[data-resolved-theme="light"] .badge { color: var(--ploma-violet); }
+    html[data-resolved-theme="light"] .badge { color: var(--accent-violet); }
     .badge-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--ploma-green);
-      box-shadow: 0 0 8px var(--ploma-green);
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
     }
     h1 {
       font-size: clamp(38px, 6vw, 64px);
@@ -247,7 +247,7 @@
       font-size: 15px;
       transition: border-color 0.16s ease, transform 0.16s ease;
     }
-    .btn-secondary:hover { transform: translateY(-1px); border-color: var(--ploma-violet); }
+    .btn-secondary:hover { transform: translateY(-1px); border-color: var(--accent-violet); }
     .meta-note {
       font-size: 12.5px;
       color: var(--muted);
@@ -387,7 +387,7 @@
     .hud-btn:hover { background: rgba(180, 72, 250, 0.24); border-color: #B448FA; transform: translateY(-1px); }
     .hud-btn span { display: block; font-size: 10.5px; font-weight: 500; color: #DC9BFF; margin-top: 2px; }
 
-    /* Live Simulated Ploma HUD inside Showcase */
+    /* Live Simulated HUD inside Showcase */
     .hud-preview-stage {
       display: flex;
       align-items: center;
@@ -444,7 +444,7 @@
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: var(--ploma-violet);
+      color: var(--accent-violet);
       margin-bottom: 8px;
     }
     .section-title {
@@ -479,7 +479,7 @@
       display: grid;
       place-items: center;
       background: rgba(180, 72, 250, 0.13);
-      color: var(--ploma-violet);
+      color: var(--accent-violet);
       margin-bottom: 14px;
       font-size: 18px;
     }
@@ -527,7 +527,7 @@
       align-items: center;
       gap: 8px;
     }
-    .series-pill code { font-family: var(--font-mono); font-size: 11.5px; color: var(--ploma-violet); }
+    .series-pill code { font-family: var(--font-mono); font-size: 11.5px; color: var(--accent-violet); }
 
     /* Footer */
     footer {
@@ -558,7 +558,7 @@
       font-weight: 650;
       color: var(--text);
     }
-    .made-with a:hover { color: var(--ploma-violet); }
+    .made-with a:hover { color: var(--accent-violet); }
     .heart { color: #FB668B; }
 
     @media (max-width: 780px) {
@@ -575,7 +575,7 @@
   <div class="header-wrap">
     <header class="header-bar">
       <a class="brand" href="#">
-        <img class="brand-icon" src="./favicon.svg?v=1" alt="LenSMC" />
+        <img class="brand-icon" src="./favicon.svg?v=2" alt="LenSMC" />
         <span>LenSMC</span>
       </a>
       <nav class="nav-right">
@@ -597,19 +597,19 @@
     <section class="hero">
       <div class="badge">
         <span class="badge-dot"></span>
-        <span data-i18n="heroBadge">v1.0.0 · Works with ReYogaSMC.kext &amp; YogaSMC.kext · macOS 13–26 Tahoe</span>
+        <span data-i18n="heroBadge">v1.0.1 · Works with ReYogaSMC.kext &amp; YogaSMC.kext · macOS 13–26 Tahoe</span>
       </div>
       <h1>
         <span data-i18n="heroTitle1">Lenovo hardware control,</span><br/>
         <span class="grad-text" data-i18n="heroTitle2">crafted for macOS.</span>
       </h1>
       <p class="hero-sub" data-i18n="heroSub">
-        A modern, actively maintained companion app for Lenovo Hackintosh laptops. Accurate model identification across 65+ machines, Ploma obsidian Bento UI, and 100% localized floating HUD overlays.
+        A modern, actively maintained companion app for Lenovo Hackintosh laptops. Accurate model identification across 65+ machines, obsidian Bento UI, and 100% localized floating HUD overlays.
       </p>
       <div class="cta-row">
         <a class="btn-primary" href="https://github.com/ConradZn/LenSMC/releases/latest">
           <span>⬇</span>
-          <span data-i18n="ctaDownload">Download LenSMC v1.0.0</span>
+          <span data-i18n="ctaDownload">Download LenSMC v1.0.1</span>
         </a>
         <a class="btn-secondary" href="https://github.com/ConradZn/LenSMC" target="_blank" rel="noopener">
           <span data-i18n="ctaSource">View on GitHub</span>
@@ -618,7 +618,7 @@
       <div class="meta-note" data-i18n="metaNote">Native SwiftUI · 0 third-party dependencies · Zero kext changes required</div>
     </section>
 
-    <!-- Interactive Ploma UI + Localized HUD Simulator -->
+    <!-- Interactive UI + Localized HUD Simulator -->
     <section class="showcase-card">
       <div class="mock-topbar">
         <div class="traffic-lights">
@@ -638,7 +638,7 @@
 
       <div class="mock-hero-banner">
         <div class="mock-model-left">
-          <img src="./favicon.svg?v=1" width="48" height="48" alt="LenSMC L✦" style="border-radius:12px;" />
+          <img src="./favicon.svg?v=2" width="48" height="48" alt="LenSMC L✦" style="border-radius:12px;" />
           <div>
             <div class="mock-model-title">
               <span>Lenovo IdeaPad S540-14IWL</span>
@@ -655,7 +655,7 @@
       <div class="mock-bento">
         <div class="mock-box">
           <div class="mock-box-title">
-            <span data-i18n="simTitle">Try the localized Ploma HUD</span>
+            <span data-i18n="simTitle">Try the localized HUD</span>
             <span style="font-size:11px; color:#DC9BFF; font-family:var(--font-mono);" data-i18n="simClick">Click to test</span>
           </div>
           <div class="hud-triggers">
@@ -713,7 +713,7 @@
         </div>
         <div class="card">
           <div class="card-icon">✦</div>
-          <h3 data-i18n="f2Title">Redesigned Ploma Obsidian UI</h3>
+          <h3 data-i18n="f2Title">Redesigned Obsidian Bento UI</h3>
           <p data-i18n="f2Desc">No generic left-sidebar utility window. LenSMC introduces a floating pill top navigation bar, dark obsidian Bento dashboard, custom violet switches, and a compact L✦ menu bar quick panel.</p>
         </div>
         <div class="card">
@@ -773,7 +773,7 @@
         </div>
         <div class="card">
           <div class="card-icon">3</div>
-          <h3 data-i18n="s3Title">Enjoy Ploma HUD</h3>
+          <h3 data-i18n="s3Title">Enjoy Native HUD</h3>
           <p data-i18n="s3Desc">Open LenSMC, press Fn+Space or Fn+Q to see your localized HUD, and toggle Launch at Login in System.</p>
         </div>
       </div>
@@ -783,12 +783,12 @@
   <footer>
     <div class="footer-inner">
       <div style="display:flex; align-items:center; gap:8px;">
-        <img src="./favicon.svg?v=1" width="20" height="20" alt="LenSMC" style="border-radius:5px;" />
+        <img src="./favicon.svg?v=2" width="20" height="20" alt="LenSMC" style="border-radius:5px;" />
         <strong>LenSMC</strong>
         <span>· MIT License</span>
       </div>
       <div class="made-with">
-        <span>created with love <span class="heart">♥</span> by</span>
+        <span>developed by</span>
         <a href="https://github.com/ConradZn" target="_blank" rel="noopener">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
           <span>ConradZn</span>
@@ -801,20 +801,20 @@
     const i18n = {
       en: {
         navWhy: "Why LenSMC", navModels: "Models", navInstall: "Install",
-        heroBadge: "v1.0.0 · Works with ReYogaSMC.kext & YogaSMC.kext · macOS 13–26 Tahoe",
+        heroBadge: "v1.0.1 · Works with ReYogaSMC.kext & YogaSMC.kext · macOS 13–26 Tahoe",
         heroTitle1: "Lenovo hardware control,", heroTitle2: "crafted for macOS.",
-        heroSub: "A modern, actively maintained companion app for Lenovo Hackintosh laptops. Accurate model identification across 65+ machines, Ploma obsidian Bento UI, and 100% localized floating HUD overlays.",
-        ctaDownload: "Download LenSMC v1.0.0", ctaSource: "View on GitHub",
+        heroSub: "A modern, actively maintained companion app for Lenovo Hackintosh laptops. Accurate model identification across 65+ machines, obsidian Bento UI, and 100% localized floating HUD overlays.",
+        ctaDownload: "Download LenSMC v1.0.1", ctaSource: "View on GitHub",
         metaNote: "Native SwiftUI · 0 third-party dependencies · Zero kext changes required",
         tabDash: "Dashboard", tabPower: "Power & Battery", tabControls: "Controls", tabSystem: "System",
         driverActive: "Driver Active · IdeaVPC", thermalDemo: "Balanced · DYTC v4 (Fn+Q)",
-        simTitle: "Try the localized Ploma HUD", simClick: "Click to test",
+        simTitle: "Try the localized HUD", simClick: "Click to test",
         btnBacklight: "Keyboard Backlight", btnThermal: "Thermal Profile", btnFnLock: "Fn Lock", btnCons: "Conservation Mode",
         whyEyebrow: "Why I built LenSMC", whyTitle: "Built to fix the rough edges — and stay updated.",
         whyDesc: "The underlying ReYogaSMC.kext / YogaSMC.kext kernel drivers are rock-solid, but the companion app deserved accurate hardware detection, a clean modern design, true multi-language overlays, and ongoing maintenance.",
         f1Title: "Accurate Lenovo Model Detection",
         f1Desc: "Shared Intel PCH IMEI IDs (like 17aa:3805) caused Intel laptops to show up as unrelated AMD gaming models. LenSMC reads motherboard-level PCI fingerprints (MCHC, IGPU, LPCB) with strict Intel vs. AMD guards across 65+ Lenovo models.",
-        f2Title: "Redesigned Ploma Obsidian UI",
+        f2Title: "Redesigned Obsidian Bento UI",
         f2Desc: "No generic left-sidebar utility window. LenSMC introduces a floating pill top navigation bar, dark obsidian Bento dashboard, custom violet switches, and a compact L✦ menu bar quick panel.",
         f3Title: "100% Localized UI & Floating HUD",
         f3Desc: "Supports Czech, English, Slovak, German, Spanish, and Italian — including every hardware hotkey popup (Keyboard Backlight, Fn+Q, Fn Lock, Mic Mute, Touchpad, Camera, Yoga Mode). No hardcoded English OSD strings.",
@@ -826,8 +826,8 @@
         modelsDesc: "Combines OEM DMI codes, driver machine types, and motherboard PCI subsystem fingerprints across major Lenovo families.",
         installEyebrow: "Quick Start", installTitle: "Up and running in 30 seconds",
         s1Title: "Keep your kext", s1Desc: "Ensure ReYogaSMC.kext (v2.x) or YogaSMC.kext is already loaded in your OpenCore EFI. No EFI edits needed.",
-        s2Title: "Install LenSMC.app", s2Desc: "Quit ReYogaSMC.app if running, download LenSMC-v1.0.0.dmg, and drag LenSMC.app to /Applications.",
-        s3Title: "Enjoy Ploma HUD", s3Desc: "Open LenSMC, press Fn+Space or Fn+Q to see your localized HUD, and toggle Launch at Login in System.",
+        s2Title: "Install LenSMC.app", s2Desc: "Quit ReYogaSMC.app if running, download LenSMC-v1.0.1.dmg, and drag LenSMC.app to /Applications.",
+        s3Title: "Enjoy Native HUD", s3Desc: "Open LenSMC, press Fn+Space or Fn+Q to see your localized HUD, and toggle Launch at Login in System.",
         hud: {
           backlight: [
             { icon: "🌑", title: "Keyboard Backlight", sub: "Off", lvl: 0, max: 2 },
@@ -851,20 +851,20 @@
       },
       cs: {
         navWhy: "Proč LenSMC", navModels: "Modely", navInstall: "Instalace",
-        heroBadge: "v1.0.0 · Funguje s ReYogaSMC.kext i YogaSMC.kext · macOS 13–26 Tahoe",
+        heroBadge: "v1.0.1 · Funguje s ReYogaSMC.kext i YogaSMC.kext · macOS 13–26 Tahoe",
         heroTitle1: "Ovládání Lenovo notebooku,", heroTitle2: "vytvořené pro macOS.",
-        heroSub: "Moderní, aktivně udržovaná doprovodná aplikace pro Lenovo Hackintosh notebooky. Přesná detekce 65+ modelů, Ploma obsidian Bento UI a 100% přeložený plovoucí HUD.",
-        ctaDownload: "Stáhnout LenSMC v1.0.0", ctaSource: "Zobrazit na GitHubu",
+        heroSub: "Moderní, aktivně udržovaná doprovodná aplikace pro Lenovo Hackintosh notebooky. Přesná detekce 65+ modelů, tmavé obsidian Bento UI a 100% přeložený plovoucí HUD.",
+        ctaDownload: "Stáhnout LenSMC v1.0.1", ctaSource: "Zobrazit na GitHubu",
         metaNote: "Nativní SwiftUI · 0 externích knihoven · Žádné úpravy kextu nejsou potřeba",
         tabDash: "Přehled", tabPower: "Napájení", tabControls: "Ovládání", tabSystem: "Systém",
         driverActive: "Ovladač aktivní · IdeaVPC", thermalDemo: "Vyvážený · DYTC v4 (Fn+Q)",
-        simTitle: "Vyzkoušej přeložený Ploma HUD", simClick: "Klikni pro náhled",
+        simTitle: "Vyzkoušej přeložený HUD", simClick: "Klikni pro náhled",
         btnBacklight: "Podsvícení klávesnice", btnThermal: "Tepelný režim", btnFnLock: "Zámek kláves Fn", btnCons: "Šetrný režim baterie",
         whyEyebrow: "Proč LenSMC vznikla", whyTitle: "Vyrobeno, aby to konečně sedělo — a zůstalo aktuální.",
         whyDesc: "Kernelové ovladače ReYogaSMC.kext / YogaSMC.kext fungují skvěle, ale samotná aplikace si zasloužila správnou detekci modelů, moderní design, plnou češtinu i pro klávesové HUDy a pravidelné aktualizace.",
         f1Title: "Přesná detekce modelů Lenovo",
         f1Desc: "Sdílené PCH IMEI ID (např. 17aa:3805) způsobovaly, že se Intel notebook hlásil jako jiný AMD herní model. LenSMC čte skutečný PCI otisk základní desky (MCHC, IGPU, LPCB) s ochranou Intel vs. AMD pro 65+ modelů.",
-        f2Title: "Zcela nové Ploma Obsidian UI",
+        f2Title: "Zcela nové Obsidian Bento UI",
         f2Desc: "Žádný nudný levý sidebar. LenSMC přináší horní plovoucí pill navigaci, tmavý obsidian Bento dashboard, fialové přepínače a rychlý L✦ menu bar popover.",
         f3Title: "100% přeložené rozhraní i plovoucí HUD",
         f3Desc: "Podporuje češtinu, angličtinu, slovenštinu, němčinu, španělštinu a italštinu — včetně všech oznámení při stisku Fn kláves (Podsvícení klávesnice, Fn+Q, Zámek Fn, Mikrofon, Touchpad, Kamera, Yoga režimy).",
@@ -876,8 +876,8 @@
         modelsDesc: "Kombinuje OEM DMI kódy, strojové typy ovladače a PCI otisky základních desek napříč hlavními řadami Lenovo.",
         installEyebrow: "Rychlý start", installTitle: "Hotovo za 30 sekund",
         s1Title: "Kext nech jak je", s1Desc: "Ujisti se, že máš v OpenCore EFI nahraný ReYogaSMC.kext (v2.x) nebo YogaSMC.kext. Žádné úpravy EFI netřeba.",
-        s2Title: "Nainstaluj LenSMC.app", s2Desc: "Ukonči starou aplikaci ReYogaSMC.app, stáhni LenSMC-v1.0.0.dmg a přetáhni LenSMC.app do Aplikací.",
-        s3Title: "Užívej Ploma HUD", s3Desc: "Spusť LenSMC, stiskni Fn+Mezerník nebo Fn+Q pro český HUD a v záložce Systém zapni Spustit po přihlášení.",
+        s2Title: "Nainstaluj LenSMC.app", s2Desc: "Ukonči starou aplikaci ReYogaSMC.app, stáhni LenSMC-v1.0.1.dmg a přetáhni LenSMC.app do Aplikací.",
+        s3Title: "Užívej nativní HUD", s3Desc: "Spusť LenSMC, stiskni Fn+Mezerník nebo Fn+Q pro český HUD a v záložce Systém zapni Spustit po přihlášení.",
         hud: {
           backlight: [
             { icon: "🌑", title: "Podsvícení klávesnice", sub: "Vypnuto", lvl: 0, max: 2 },
@@ -946,7 +946,7 @@
 
     function triggerHUD(type) { renderHUD(type, true); }
 
-    // Theme handling (defaults to Ploma dark or follows system, toggles smoothly)
+    // Theme handling (defaults to dark or follows system, toggles smoothly)
     const root = document.documentElement;
     function setTheme(mode) {
       localStorage.setItem("lensmc-theme", mode);
