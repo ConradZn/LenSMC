@@ -8,8 +8,8 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-ico
     let fm = FileManager.default
     try? fm.createDirectory(at: iconsetDir, withIntermediateDirectories: true)
 
-    func savePNG(_ size: Int, to url: URL) {
-        let img = LenSMCIcon.fullColorNSImage(size: CGFloat(size))
+    func savePNG(_ size: Int, padded: Bool, to url: URL) {
+        let img = LenSMCIcon.fullColorNSImage(size: CGFloat(size), padded: padded)
         guard let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil,
             pixelsWide: size,
@@ -47,9 +47,9 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-ico
     ]
 
     for (name, px) in specs {
-        savePNG(px, to: iconsetDir.appendingPathComponent(name))
+        savePNG(px, padded: true, to: iconsetDir.appendingPathComponent(name))
     }
-    savePNG(1024, to: outDir.appendingPathComponent("icon-1024.png"))
+    savePNG(1024, padded: false, to: outDir.appendingPathComponent("icon-1024.png"))
     print("Rendered L✦ iconset to \(iconsetDir.path)")
     exit(0)
 }
