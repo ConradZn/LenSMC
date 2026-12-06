@@ -854,6 +854,96 @@ struct MainStudioView: View {
                 }
             }
 
+            // Software Updates Card (all 6 languages)
+            PlomaBentoCard(padding: 16) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 8) {
+                            Label(t.updatesTitle, systemImage: "arrow.down.circle.fill")
+                                .font(.system(size: 13.5, weight: .semibold))
+                                .foregroundColor(PlomaPalette.textPrimary)
+                            Text("v\(bridge.currentAppVersion)")
+                                .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                                .foregroundColor(PlomaPalette.lilac)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(PlomaPalette.violet.opacity(0.18), in: Capsule())
+                        }
+                        switch bridge.updateState {
+                        case .idle:
+                            Text(t.updatesDesc)
+                                .font(.system(size: 11))
+                                .foregroundColor(PlomaPalette.textSecondary)
+                        case .checking:
+                            Text(t.checkingUpdates)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundColor(PlomaPalette.lilac)
+                        case .upToDate(let v):
+                            Text(t.upToDateText(v))
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(PlomaPalette.emerald)
+                        case .available(let v, _):
+                            Text(t.updateAvailableText(v))
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(PlomaPalette.lilac)
+                        case .failed:
+                            Text(t.updateCheckFailed)
+                                .font(.system(size: 11, weight: .medium))
+                                .foregroundColor(PlomaPalette.amber)
+                        }
+                    }
+
+                    Spacer()
+
+                    if case .available(_, let url) = bridge.updateState {
+                        Button {
+                            NSWorkspace.shared.open(url)
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "arrow.down.to.line")
+                                    .font(.system(size: 11, weight: .semibold))
+                                Text(t.downloadUpdateBtn)
+                                    .font(.system(size: 11.5, weight: .semibold))
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 7)
+                            .background(
+                                LinearGradient(colors: [PlomaPalette.emerald, PlomaPalette.indigo], startPoint: .leading, endPoint: .trailing),
+                                in: Capsule()
+                            )
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Button {
+                        bridge.checkForUpdates()
+                    } label: {
+                        HStack(spacing: 6) {
+                            if bridge.updateState == .checking {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .scaleEffect(0.75)
+                            } else {
+                                Image(systemName: "arrow.clockwise")
+                                    .font(.system(size: 11, weight: .semibold))
+                            }
+                            Text(t.checkForUpdatesBtn)
+                                .font(.system(size: 11.5, weight: .semibold))
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 13)
+                        .padding(.vertical, 7)
+                        .background(
+                            LinearGradient(colors: [PlomaPalette.indigo, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
+                            in: Capsule()
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(bridge.updateState == .checking)
+                }
+            }
+
             // Hardware Identity & Diagnostics Card
             PlomaBentoCard(padding: 16) {
                 VStack(alignment: .leading, spacing: 12) {
