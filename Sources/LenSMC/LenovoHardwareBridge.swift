@@ -480,8 +480,8 @@ final class LenovoHardwareBridge: ObservableObject {
 
     func setBacklightLevel(_ level: Int) {
         let clamped = max(0, min(2, level))
-        sendControl(property: "BacklightLevel", value: clamped) { [weak self] ok in
-            guard let self = self, ok, self.showOSD else { return }
+        sendControl(property: "BacklightLevel", value: clamped) { [weak self] _ in
+            guard let self = self, self.showOSD else { return }
             self.showBacklightOSD(level: self.backlightLevel)
         }
     }
@@ -606,7 +606,22 @@ final class LenovoHardwareBridge: ObservableObject {
             return
         }
 
-        // Refresh hardware state on hardwareQueue so new EC/DYTC/Backlight values are read before showing HUD
+        // Handle IdeaVPC keyboard backlight immediately using exact kernel notification payload (0=Off, 1=Low, 2=Max)
+        if providerClass != "ThinkVPC" && (event == 0x01 || event == 0x0C) {
+            // Bit 0x10 indicates automatic backlight stimulation (silent restore), skip HUD
+            if (data & 0x10) != 0 { return }
+            let exactLevel = max(0, min(2, Int(data & 0x0F)))
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.backlightLevel = exactLevel
+                if self.showOSD {
+                    self.showBacklightOSD(level: exactLevel)
+                }
+            }
+            return
+        }
+
+        // Refresh hardware state on hardwareQueue so new EC/DYTC/FnLock values are read before showing HUD
         hardwareQueue.async { [weak self] in
             guard let self = self else { return }
             Thread.sleep(forTimeInterval: 0.06)
