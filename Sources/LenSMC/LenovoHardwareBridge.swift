@@ -100,6 +100,11 @@ final class LenovoHardwareBridge: ObservableObject {
     @Published var lastControlStatus: String = ""
     @Published var isBusyControl: Bool = false
     @Published var hotkeyPulse: Bool = false
+    @Published var updateState: LenUpdateState = .idle
+
+    var currentAppVersion: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+    }
 
     var onOpenStudioRequested: (() -> Void)?
     var onStatusIconShouldUpdate: (() -> Void)?
@@ -129,6 +134,9 @@ final class LenovoHardwareBridge: ObservableObject {
     private var workspaceObservers: [NSObjectProtocol] = []
     private var recentEvents: [String] = []
     private var lastFnQHandledAt: Date = .distantPast
+    private var lastBacklightEventAt: Date = .distantPast
+    private var lastBacklightEventCode: UInt32 = 0
+    private var backlightVerifyWorkItem: DispatchWorkItem?
 
     init() {
         if let saved = UserDefaults.standard.string(forKey: "LenSMC.language"),
@@ -212,7 +220,15 @@ final class LenovoHardwareBridge: ObservableObject {
             guard let self = self else { return }
             self.isSleeping = false
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                self.refreshNow()
+                self.hardwareQueue.async { [weak self] in
+                    guard let self = self else { return }
+                    let portValid = self.notificationPort.map { CFMachPortIsValid($0) } ?? false
+                    if self.userClient == 0 || !portValid {
+                        self.closeDriver()
+                        self.openDriverIfNeeded()
+                    }
+                    self.readDriverAndSensors(triggerUpdate: true)
+                }
             }
         }
         workspaceObservers = [sleepObs, wakeObs]
@@ -451,7 +467,9 @@ final class LenovoHardwareBridge: ObservableObject {
             if !props.isEmpty {
                 self.conservationMode = conservation
                 self.rapidChargeMode = rapid
-                self.backlightLevel = backlight
+                if Date().timeIntervalSince(self.lastBacklightEventAt) > 0.8 {
+                    self.backlightLevel = backlight
+                }
                 self.fnLockMode = fnLock
                 self.alwaysOnUSBState = usbState
                 if !dytcPerf.isEmpty {
@@ -778,14 +796,61 @@ final class LenovoHardwareBridge: ObservableObject {
         }
 
         // Handle IdeaVPC keyboard backlight IMMEDIATELY on main thread (0 ms latency!)
-        // Kernel sends exact level in low nibble (0=Off, 1=Low/Mírné, 2=Max), bit 0x10 = silent auto-restore
+        // Kernel sends level in low nibble (0=Off, 1=Low/Mírné, 2=Max), bit 0x10 = silent auto-restore.
+        // On rapid Fn+Space presses, IdeaPad EC's 1-bit HALS flag can lag behind the 0->1->2->0 cycle
+        // and repeat `2` (Max) when transitioning Max->Off; advance cleanly and verify after 240 ms.
         if providerClass != "ThinkVPC" && (event == 0x01 || event == 0x0C) {
             if (data & 0x10) != 0 { return }
-            let exactLevel = max(0, min(2, Int(data & 0x0F)))
-            self.backlightLevel = exactLevel
-            if self.showOSD {
-                self.showBacklightOSD(level: exactLevel)
+
+            let now = Date()
+            let dt = now.timeIntervalSince(lastBacklightEventAt)
+            let reported = max(0, min(2, Int(data & 0x0F)))
+
+            // Deduplicate simultaneous vpc_bit 1 + vpc_bit 12 double-fire for the exact same keypress
+            if dt < 0.055 && event != lastBacklightEventCode && reported == self.backlightLevel {
+                return
             }
+            lastBacklightEventAt = now
+            lastBacklightEventCode = event
+
+            let nextLevel: Int
+            if reported == 0 {
+                nextLevel = 0
+            } else if dt < 1.5 && reported == self.backlightLevel {
+                // Rapid press where EC HALS 1-bit flag lagged: advance 0->1->2->0 deterministically
+                nextLevel = (self.backlightLevel + 1) % 3
+            } else {
+                nextLevel = reported
+            }
+
+            self.backlightLevel = nextLevel
+            if self.showOSD {
+                self.showBacklightOSD(level: nextLevel)
+            }
+
+            // Reconcile with EC HALS once rapid pressing settles (240 ms)
+            backlightVerifyWorkItem?.cancel()
+            let verify = DispatchWorkItem { [weak self] in
+                guard let self = self else { return }
+                self.hardwareQueue.async { [weak self] in
+                    guard let self = self, self.serviceHandle != 0 else { return }
+                    _ = IORegistryEntrySetCFProperty(self.serviceHandle, "Update" as CFString, kCFBooleanTrue)
+                    let snap = self.readRegistryProperties(self.serviceHandle) ?? [:]
+                    guard let hwLevel = (snap["BacklightLevel"] as? NSNumber)?.intValue else { return }
+                    let clamped = max(0, min(2, hwLevel))
+                    DispatchQueue.main.async {
+                        // Only override if hardware clearly confirms Off (0) vs On (>0) mismatch
+                        if (clamped == 0 && self.backlightLevel != 0) || (clamped > 0 && self.backlightLevel == 0) {
+                            self.backlightLevel = clamped
+                            if self.showOSD {
+                                self.showBacklightOSD(level: clamped)
+                            }
+                        }
+                    }
+                }
+            }
+            backlightVerifyWorkItem = verify
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.24, execute: verify)
             return
         }
 
@@ -1026,6 +1091,56 @@ final class LenovoHardwareBridge: ObservableObject {
         }
     }
 
+    // MARK: - GitHub Release Update Checker
+
+    func checkForUpdates() {
+        guard updateState != .checking else { return }
+        updateState = .checking
+
+        guard let url = URL(string: "https://api.github.com/repos/ConradZn/LenSMC/releases/latest") else {
+            updateState = .failed
+            return
+        }
+        var req = URLRequest(url: url)
+        req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        req.setValue("LenSMC/\(currentAppVersion)", forHTTPHeaderField: "User-Agent")
+        req.timeoutInterval = 12
+
+        URLSession.shared.dataTask(with: req) { [weak self] data, resp, err in
+            guard let self = self else { return }
+            let httpOK = (resp as? HTTPURLResponse).map { (200...299).contains($0.statusCode) } ?? false
+            guard err == nil, httpOK, let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let rawTag = json["tag_name"] as? String else {
+                DispatchQueue.main.async { self.updateState = .failed }
+                return
+            }
+            let latest = rawTag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+            let htmlURLStr = (json["html_url"] as? String) ?? "https://github.com/ConradZn/LenSMC/releases/latest"
+            let releaseURL = URL(string: htmlURLStr) ?? URL(string: "https://github.com/ConradZn/LenSMC/releases/latest")!
+            let newer = Self.isVersion(latest, newerThan: self.currentAppVersion)
+            DispatchQueue.main.async {
+                if newer {
+                    self.updateState = .available(version: latest, url: releaseURL)
+                } else {
+                    self.updateState = .upToDate(version: latest)
+                }
+            }
+        }.resume()
+    }
+
+    private static func isVersion(_ a: String, newerThan b: String) -> Bool {
+        let pa = a.split(separator: ".").map { Int($0.filter(\.isNumber)) ?? 0 }
+        let pb = b.split(separator: ".").map { Int($0.filter(\.isNumber)) ?? 0 }
+        let n = max(pa.count, pb.count)
+        for i in 0..<n {
+            let va = i < pa.count ? pa[i] : 0
+            let vb = i < pb.count ? pb[i] : 0
+            if va != vb { return va > vb }
+        }
+        return false
+    }
+
     // MARK: - Diagnostics & Helpers
 
     func diagnosticReportText() -> String {
@@ -1078,4 +1193,12 @@ final class LenovoHardwareBridge: ObservableObject {
         let tableID = String(bytes: dsdt[16..<24], encoding: .ascii)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         return [oemID, tableID].filter { !$0.isEmpty }.joined(separator: " · ")
     }
+}
+
+enum LenUpdateState: Equatable {
+    case idle
+    case checking
+    case upToDate(version: String)
+    case available(version: String, url: URL)
+    case failed
 }

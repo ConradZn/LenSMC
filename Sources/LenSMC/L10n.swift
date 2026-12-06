@@ -182,4 +182,34 @@ struct LenL10n {
         if externalPower { return statePluggedNotCharging }
         return stateDischarging
     }
+
+    // MARK: - Updates
+    var updatesTitle: String { pick(cs: "Aktualizace", en: "Updates", sk: "Aktualizácie", de: "Updates", es: "Actualizaciones", it: "Aggiornamenti") }
+    var updatesDesc: String { pick(cs: "Zkontroluje nejnovější verzi LenSMC na GitHubu", en: "Check GitHub Releases for the latest version of LenSMC", sk: "Skontroluje najnovšiu verziu LenSMC na GitHube", de: "Prüft GitHub Releases auf die neueste LenSMC-Version", es: "Comprueba en GitHub Releases la última versión de LenSMC", it: "Controlla su GitHub Releases l'ultima versione di LenSMC") }
+    var checkForUpdatesBtn: String { pick(cs: "Zkontrolovat aktualizace", en: "Check for Updates", sk: "Skontrolovať aktualizácie", de: "Nach Updates suchen", es: "Buscar actualizaciones", it: "Controlla aggiornamenti") }
+    var checkingUpdates: String { pick(cs: "Kontroluji...", en: "Checking...", sk: "Kontrolujem...", de: "Suche...", es: "Buscando...", it: "Controllo...") }
+    var downloadUpdateBtn: String { pick(cs: "Stáhnout aktualizaci", en: "Download Update", sk: "Stiahnuť aktualizáciu", de: "Update laden", es: "Descargar", it: "Scarica") }
+    var updateCheckFailed: String { pick(cs: "Kontrola aktualizací se nezdařila", en: "Update check failed", sk: "Kontrola aktualizácií zlyhala", de: "Update-Prüfung fehlgeschlagen", es: "Error al comprobar actualizaciones", it: "Controllo aggiornamenti non riuscito") }
+
+    func upToDateText(_ version: String) -> String {
+        pick(
+            cs: "Máš nejnovější verzi (v\(version))",
+            en: "You're up to date (v\(version))",
+            sk: "Máš najnovšiu verziu (v\(version))",
+            de: "Auf dem neuesten Stand (v\(version))",
+            es: "Tienes la última versión (v\(version))",
+            it: "Versione aggiornata (v\(version))"
+        )
+    }
+
+    func updateAvailableText(_ version: String) -> String {
+        pick(
+            cs: "Dostupná nová verze: v\(version)",
+            en: "New version available: v\(version)",
+            sk: "Dostupná nová verzia: v\(version)",
+            de: "Neue Version verfügbar: v\(version)",
+            es: "Nueva versión disponible: v\(version)",
+            it: "Nuova versione disponibile: v\(version)"
+        )
+    }
 }

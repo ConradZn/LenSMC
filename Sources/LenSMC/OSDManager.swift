@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import QuartzCore
 
 struct LenOSDPayload: Equatable {
     let icon: String
@@ -10,16 +9,36 @@ struct LenOSDPayload: Equatable {
     let level: Int?
     let maxLevel: Int?
     let isActive: Bool
+
+    static let empty = LenOSDPayload(
+        icon: "sparkles",
+        title: "LenSMC",
+        subtitle: "",
+        accentColor: Color(red: 0.706, green: 0.282, blue: 0.980),
+        level: nil,
+        maxLevel: nil,
+        isActive: true
+    )
+}
+
+private final class LenOSDState: ObservableObject {
+    @Published var payload: LenOSDPayload = .empty
 }
 
 /// Instant, race-free floating Liquid Glass HUD/OSD overlay for hardware hotkey notifications
 /// (Keyboard Backlight, Fn+Q Thermal Modes, FnLock, Camera, Mic Mute, Touchpad, Yoga Mode).
+///
+/// Uses a single persistent NSHostingView bound to `@ObservedObject` state and a deterministic
+/// main-thread Timer fade (zero NSAnimationContext / WindowServer alpha races even under rapid
+/// repeated Fn+Space presses).
 final class OSDManager {
     static let shared = OSDManager()
 
+    private let state = LenOSDState()
     private var panel: NSPanel?
     private var hostingView: NSHostingView<LenOSDView>?
     private var hideWorkItem: DispatchWorkItem?
+    private var fadeTimer: Timer?
     private var generation: UInt64 = 0
 
     private init() {}
@@ -52,12 +71,15 @@ final class OSDManager {
     }
 
     private func presentOnMain(_ payload: LenOSDPayload) {
+        // Synchronously cancel any pending hide or in-flight fade step on the main thread
         hideWorkItem?.cancel()
         hideWorkItem = nil
+        fadeTimer?.invalidate()
+        fadeTimer = nil
+
         generation &+= 1
         let currentGen = generation
 
-        let hudView = LenOSDView(payload: payload)
         let width: CGFloat = 304
         let height: CGFloat = 94
 
@@ -77,20 +99,19 @@ final class OSDManager {
             p.isReleasedWhenClosed = false
             p.hidesOnDeactivate = false
             p.appearance = NSAppearance(named: .darkAqua)
+            p.animations = [:]
+
+            let hv = NSHostingView(rootView: LenOSDView(state: state))
+            hv.frame = NSRect(x: 0, y: 0, width: width, height: height)
+            hostingView = hv
+            p.contentView = hv
             panel = p
         }
 
         guard let panel = panel else { return }
 
-        if let hv = hostingView {
-            hv.rootView = hudView
-            hv.frame = NSRect(x: 0, y: 0, width: width, height: height)
-        } else {
-            let hv = NSHostingView(rootView: hudView)
-            hv.frame = NSRect(x: 0, y: 0, width: width, height: height)
-            hostingView = hv
-            panel.contentView = hv
-        }
+        // Mutate ObservableObject in-place (no view hierarchy replacement)
+        state.payload = payload
 
         let targetScreen = NSScreen.screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main ?? NSScreen.screens.first
         if let screen = targetScreen {
@@ -100,39 +121,53 @@ final class OSDManager {
             panel.setFrame(NSRect(x: x, y: y, width: width, height: height), display: false)
         }
 
-        // Immediately cancel any in-flight fade-out animation and force crisp redraw
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0
-            panel.animator().alphaValue = 1.0
-        }
         panel.alphaValue = 1.0
-        hostingView?.layoutSubtreeIfNeeded()
         panel.orderFrontRegardless()
+        hostingView?.layoutSubtreeIfNeeded()
         panel.displayIfNeeded()
 
         let work = DispatchWorkItem { [weak self] in
-            guard let self = self, self.generation == currentGen, let panel = self.panel else { return }
-            NSAnimationContext.runAnimationGroup({ ctx in
-                ctx.duration = 0.22
-                ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
-                panel.animator().alphaValue = 0.0
-            }, completionHandler: { [weak self] in
-                guard let self = self, self.generation == currentGen else { return }
-                panel.orderOut(nil)
-            })
+            guard let self = self, self.generation == currentGen else { return }
+            self.startDeterministicFadeOut(expectedGen: currentGen)
         }
         hideWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.55, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.45, execute: work)
+    }
+
+    private func startDeterministicFadeOut(expectedGen: UInt64) {
+        fadeTimer?.invalidate()
+        let totalSteps = 12
+        var step = 0
+
+        let timer = Timer(timeInterval: 0.016, repeats: true) { [weak self] t in
+            guard let self = self, self.generation == expectedGen, let panel = self.panel else {
+                t.invalidate()
+                return
+            }
+            step += 1
+            let remaining = max(0.0, 1.0 - (Double(step) / Double(totalSteps)))
+            panel.alphaValue = CGFloat(remaining)
+            if step >= totalSteps {
+                t.invalidate()
+                self.fadeTimer = nil
+                panel.orderOut(nil)
+                panel.alphaValue = 1.0
+            }
+        }
+        fadeTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
     }
 }
 
 private struct LenOSDView: View {
-    let payload: LenOSDPayload
+    @ObservedObject var state: LenOSDState
 
     private let obsidian = Color(red: 0.031, green: 0.039, blue: 0.058)
     private let violet = Color(red: 0.706, green: 0.282, blue: 0.980)
     private let indigo = Color(red: 0.486, green: 0.361, blue: 1.000)
     private let lilac = Color(red: 0.863, green: 0.608, blue: 1.000)
+
+    private var payload: LenOSDPayload { state.payload }
 
     var body: some View {
         ZStack {
