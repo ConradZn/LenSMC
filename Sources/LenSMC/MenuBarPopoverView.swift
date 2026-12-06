@@ -87,12 +87,19 @@ struct MenuBarPopoverView: View {
                         color: bridge.battery.isCharging ? PlomaPalette.emerald : PlomaPalette.sky
                     )
 
-                    telemetryMiniPill(
-                        icon: thermalIcon,
-                        value: t.thermalModeText(bridge.thermalModeRaw),
-                        label: "Fn+Q",
-                        color: thermalTint
-                    )
+                    Button {
+                        if bridge.isDriverConnected && (bridge.features.smartFanControl || bridge.features.dytcTelemetry) {
+                            bridge.cycleThermalMode()
+                        }
+                    } label: {
+                        telemetryMiniPill(
+                            icon: thermalIcon,
+                            value: t.thermalModeText(bridge.thermalModeRaw),
+                            label: "Fn+Q",
+                            color: thermalTint
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 // Keyboard Backlight 3-Level Segmented Control

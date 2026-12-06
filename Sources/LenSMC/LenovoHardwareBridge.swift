@@ -372,12 +372,20 @@ final class LenovoHardwareBridge: ObservableObject {
         let fnLock = (props["FnlockMode"] as? Bool) ?? false
         let usbState = (props["AlwaysOnUSBState"] as? NSNumber)?.intValue ?? 0
 
-        // DYTC / Thermal Profile
+        // DYTC / Thermal Profile (supports both DYTC PerfMode string and Legion SmartFanMode 1/2/3)
         let dytc = (props["DYTC"] as? [String: Any]) ?? [:]
-        let dytcPerf = (dytc["PerfMode"] as? String)
+        var dytcPerf = (dytc["PerfMode"] as? String)
             ?? (props["ThermalMode"] as? String)
             ?? (props["SmartFanMode"] as? String)
             ?? ""
+        if dytcPerf.isEmpty, let sfNum = (props["SmartFanMode"] as? NSNumber)?.intValue {
+            switch sfNum {
+            case 1: dytcPerf = "Quiet"
+            case 2: dytcPerf = "Balance"
+            case 3: dytcPerf = "Performance"
+            default: break
+            }
+        }
         let dytcRev: String
         if let rev = dytc["Revision"] as? NSNumber {
             dytcRev = "DYTC v\(rev.intValue)"
@@ -525,10 +533,64 @@ final class LenovoHardwareBridge: ObservableObject {
         }
     }
 
-    func setSmartFanMode(_ mode: String) {
-        sendControl(property: "SmartFanMode", value: mode) { [weak self] ok in
-            guard let self = self, ok, self.showOSD else { return }
-            self.showThermalOSD(rawMode: self.thermalModeRaw)
+    func setThermalMode(_ mode: String) {
+        let normalized: String
+        let smartFanNum: Int
+        let lower = mode.lowercased()
+        if lower.contains("quiet") || lower.contains("low") {
+            normalized = "Quiet"
+            smartFanNum = 1
+        } else if lower.contains("perf") || lower.contains("high") || lower.contains("extreme") {
+            normalized = "Performance"
+            smartFanNum = 3
+        } else {
+            normalized = "Balance"
+            smartFanNum = 2
+        }
+
+        if features.smartFanControl {
+            // Legion WMI Game Zone expects NSNumber 1=Quiet, 2=Balance, 3=Performance via ControlRequest
+            sendControl(property: "SmartFanMode", value: smartFanNum) { [weak self] _ in
+                guard let self = self, self.showOSD else { return }
+                self.showThermalOSD(rawMode: self.thermalModeRaw)
+            }
+            return
+        }
+
+        // Standard IdeaPad / Yoga / ThinkPad DYTC control via direct "DYTCMode" property ("Quiet"/"Balance"/"Performance")
+        DispatchQueue.main.async { self.isBusyControl = true }
+        hardwareQueue.async { [weak self] in
+            guard let self = self else { return }
+            if self.serviceHandle == 0 {
+                self.openDriverIfNeeded()
+            }
+            guard self.serviceHandle != 0 else {
+                DispatchQueue.main.async { self.isBusyControl = false }
+                return
+            }
+
+            let status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, normalized as CFString)
+            Thread.sleep(forTimeInterval: 0.08)
+            self.readDriverAndSensors(triggerUpdate: true)
+
+            DispatchQueue.main.async {
+                self.isBusyControl = false
+                self.lastControlStatus = (status == kIOReturnSuccess) ? "OK" : "DYTC Error"
+                if self.showOSD {
+                    self.showThermalOSD(rawMode: self.thermalModeRaw)
+                }
+            }
+        }
+    }
+
+    func cycleThermalMode() {
+        let lower = thermalModeRaw.lowercased()
+        if lower.contains("quiet") || lower.contains("low") {
+            setThermalMode("Balance")
+        } else if lower.contains("perf") || lower.contains("high") || lower.contains("extreme") {
+            setThermalMode("Quiet")
+        } else {
+            setThermalMode("Performance")
         }
     }
 
