@@ -128,6 +128,7 @@ final class LenovoHardwareBridge: ObservableObject {
     private var isSleeping = false
     private var workspaceObservers: [NSObjectProtocol] = []
     private var recentEvents: [String] = []
+    private var lastFnQHandledAt: Date = .distantPast
 
     init() {
         if let saved = UserDefaults.standard.string(forKey: "LenSMC.language"),
@@ -533,20 +534,47 @@ final class LenovoHardwareBridge: ObservableObject {
         }
     }
 
-    func setThermalMode(_ mode: String) {
-        let normalized: String
-        let smartFanNum: Int
-        let lower = mode.lowercased()
-        if lower.contains("quiet") || lower.contains("low") {
-            normalized = "Quiet"
-            smartFanNum = 1
-        } else if lower.contains("perf") || lower.contains("high") || lower.contains("extreme") {
-            normalized = "Performance"
-            smartFanNum = 3
-        } else {
-            normalized = "Balance"
-            smartFanNum = 2
+    private static func normalizeThermalBucket(_ raw: String) -> String {
+        let lower = raw.lowercased()
+        if lower.contains("quiet") || lower.contains("low") { return "Quiet" }
+        if lower.contains("perf") || lower.contains("high") || lower.contains("extreme") { return "Performance" }
+        return "Balance"
+    }
+
+    private static func nextThermalMode(after raw: String) -> String {
+        switch normalizeThermalBucket(raw) {
+        case "Quiet": return "Balance"
+        case "Balance": return "Performance"
+        default: return "Quiet"
         }
+    }
+
+    /// Applies a DYTC thermal mode on `hardwareQueue` with DYTC v4 Balance fallbacks (`0x001FB001` / `0x000001FF`).
+    private func applyDYTCModeOnHardwareQueue(_ normalized: String) -> IOReturn {
+        var status = IORegistryEntrySetCFProperty(serviceHandle, "DYTCMode" as CFString, normalized as CFString)
+
+        // DYTC v4 firmware (e.g. IdeaPad S540) rejects SET(MMC, Balance, validF=0) with FirmwareError=10;
+        // fall back cleanly to validF=1 (0x001FB001) and DYTC_CMD_RESET (0x1FF) so Balance always works.
+        if normalized == "Balance" {
+            Thread.sleep(forTimeInterval: 0.05)
+            let snap = readRegistryProperties(serviceHandle)
+            let curPerf = ((snap?["DYTC"] as? [String: Any])?["PerfMode"] as? String) ?? ""
+            if !curPerf.lowercased().contains("bal") {
+                status = IORegistryEntrySetCFProperty(serviceHandle, "DYTCMode" as CFString, NSNumber(value: UInt32(0x001FB001)))
+                Thread.sleep(forTimeInterval: 0.05)
+                let snap2 = readRegistryProperties(serviceHandle)
+                let curPerf2 = ((snap2?["DYTC"] as? [String: Any])?["PerfMode"] as? String) ?? ""
+                if !curPerf2.lowercased().contains("bal") {
+                    status = IORegistryEntrySetCFProperty(serviceHandle, "DYTCMode" as CFString, NSNumber(value: UInt32(0x000001FF)))
+                }
+            }
+        }
+        return status
+    }
+
+    func setThermalMode(_ mode: String) {
+        let normalized = Self.normalizeThermalBucket(mode)
+        let smartFanNum: Int = (normalized == "Quiet") ? 1 : (normalized == "Performance" ? 3 : 2)
 
         if features.smartFanControl {
             // Legion WMI Game Zone expects NSNumber 1=Quiet, 2=Balance, 3=Performance via ControlRequest
@@ -569,25 +597,7 @@ final class LenovoHardwareBridge: ObservableObject {
                 return
             }
 
-            var status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, normalized as CFString)
-
-            // DYTC v4 firmware (e.g. IdeaPad S540) rejects SET(MMC, Balance, validF=0) with FirmwareError=10;
-            // fall back cleanly to validF=1 (0x001FB001) and DYTC_CMD_RESET (0x1FF) so Balance always works.
-            if normalized == "Balance" {
-                Thread.sleep(forTimeInterval: 0.05)
-                let snap = self.readRegistryProperties(self.serviceHandle)
-                let curPerf = ((snap?["DYTC"] as? [String: Any])?["PerfMode"] as? String) ?? ""
-                if !curPerf.lowercased().contains("bal") {
-                    status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, NSNumber(value: UInt32(0x001FB001)))
-                    Thread.sleep(forTimeInterval: 0.05)
-                    let snap2 = self.readRegistryProperties(self.serviceHandle)
-                    let curPerf2 = ((snap2?["DYTC"] as? [String: Any])?["PerfMode"] as? String) ?? ""
-                    if !curPerf2.lowercased().contains("bal") {
-                        status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, NSNumber(value: UInt32(0x000001FF)))
-                    }
-                }
-            }
-
+            let status = self.applyDYTCModeOnHardwareQueue(normalized)
             Thread.sleep(forTimeInterval: 0.06)
             self.readDriverAndSensors(triggerUpdate: true)
 
@@ -602,13 +612,73 @@ final class LenovoHardwareBridge: ObservableObject {
     }
 
     func cycleThermalMode() {
-        let lower = thermalModeRaw.lowercased()
-        if lower.contains("quiet") || lower.contains("low") {
-            setThermalMode("Balance")
-        } else if lower.contains("perf") || lower.contains("high") || lower.contains("extreme") {
-            setThermalMode("Quiet")
-        } else {
-            setThermalMode("Performance")
+        setThermalMode(Self.nextThermalMode(after: thermalModeRaw))
+    }
+
+    /// Handles hardware `Fn+Q` presses:
+    /// - If EC/firmware already switched DYTC/SmartFan before notifying us (newer Legion/IdeaPad),
+    ///   we display the new mode directly without double-switching.
+    /// - If EC only notifies and expects companion software to switch DYTC (e.g. IdeaPad S540 DYTC v4),
+    ///   we immediately cycle Quiet → Balance → Performance → Quiet and show the localized HUD.
+    private func handleFnQThermalKey() {
+        let now = Date()
+        guard now.timeIntervalSince(lastFnQHandledAt) > 0.25 else { return }
+        lastFnQHandledAt = now
+
+        let prevBucket = Self.normalizeThermalBucket(thermalModeRaw)
+        let useSmartFan = features.smartFanControl
+
+        hardwareQueue.async { [weak self] in
+            guard let self = self else { return }
+            if self.serviceHandle == 0 {
+                self.openDriverIfNeeded()
+            }
+            guard self.serviceHandle != 0 else { return }
+
+            // Refresh live firmware state to see if EC already switched mode on its own
+            _ = IORegistryEntrySetCFProperty(self.serviceHandle, "Update" as CFString, kCFBooleanTrue)
+            let snap = self.readRegistryProperties(self.serviceHandle) ?? [:]
+            let dytc = (snap["DYTC"] as? [String: Any]) ?? [:]
+            var liveRaw = (dytc["PerfMode"] as? String)
+                ?? (snap["ThermalMode"] as? String)
+                ?? (snap["SmartFanMode"] as? String)
+                ?? ""
+            if liveRaw.isEmpty, let sfNum = (snap["SmartFanMode"] as? NSNumber)?.intValue {
+                liveRaw = sfNum == 1 ? "Quiet" : (sfNum == 3 ? "Performance" : "Balance")
+            }
+
+            let liveBucket = liveRaw.isEmpty ? prevBucket : Self.normalizeThermalBucket(liveRaw)
+            if !liveRaw.isEmpty && liveBucket != prevBucket {
+                // Firmware already switched thermal mode itself — sync UI and show HUD
+                self.readDriverAndSensors(triggerUpdate: false)
+                DispatchQueue.main.async {
+                    self.thermalModeRaw = liveRaw
+                    if self.showOSD {
+                        self.showThermalOSD(rawMode: liveRaw)
+                    }
+                }
+                return
+            }
+
+            // Firmware expects software to cycle thermal mode on Fn+Q
+            let target = Self.nextThermalMode(after: liveBucket)
+            if useSmartFan {
+                DispatchQueue.main.async {
+                    self.setThermalMode(target)
+                }
+                return
+            }
+
+            let status = self.applyDYTCModeOnHardwareQueue(target)
+            Thread.sleep(forTimeInterval: 0.05)
+            self.readDriverAndSensors(triggerUpdate: true)
+
+            DispatchQueue.main.async {
+                self.lastControlStatus = (status == kIOReturnSuccess) ? "OK" : "DYTC Error"
+                if self.showOSD {
+                    self.showThermalOSD(rawMode: self.thermalModeRaw)
+                }
+            }
         }
     }
 
@@ -698,6 +768,12 @@ final class LenovoHardwareBridge: ObservableObject {
         if (providerClass != "ThinkVPC" && event == 0x00 && data == 0x02) ||
            (providerClass == "ThinkVPC" && event == 0x1311) {
             onOpenStudioRequested?()
+            return
+        }
+
+        // Handle IdeaVPC Fn+Q thermal profile hotkey (cycles DYTC if firmware doesn't switch itself)
+        if providerClass != "ThinkVPC" && event == 0x00 && (data == 0x01 || data == 0x40 || data == 0x08) {
+            handleFnQThermalKey()
             return
         }
 
