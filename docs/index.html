@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>LenSMC — Lenovo hardware control for macOS, redesigned.</title>
-  <meta name="description" content="Modern macOS companion app for Lenovo laptops running ReYogaSMC.kext / YogaSMC.kext. Accurate model detection (65+ models), modern obsidian Bento UI, 100% localized floating HUD overlays, and active maintenance." />
+  <meta name="description" content="Complete macOS driver (LenSMC.kext) and modern companion app (LenSMC.app) for Lenovo laptops, built upon YogaSMC. Accurate model detection (65+ models), modern obsidian Bento UI, 100% localized floating HUD overlays, and active maintenance." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
   <meta name="theme-color" content="#07090D" />
@@ -597,25 +597,25 @@
     <section class="hero">
       <div class="badge">
         <span class="badge-dot"></span>
-        <span data-i18n="heroBadge">v1.0.1 · Works with ReYogaSMC.kext &amp; YogaSMC.kext · macOS 13–26 Tahoe</span>
+        <span data-i18n="heroBadge">v1.1.0 · Includes LenSMC.kext (based on YogaSMC) + LenSMC.app · macOS 13–26 Tahoe</span>
       </div>
       <h1>
         <span data-i18n="heroTitle1">Lenovo hardware control,</span><br/>
         <span class="grad-text" data-i18n="heroTitle2">crafted for macOS.</span>
       </h1>
       <p class="hero-sub" data-i18n="heroSub">
-        A modern, actively maintained companion app for Lenovo Hackintosh laptops. Accurate model identification across 65+ machines, obsidian Bento UI, and 100% localized floating HUD overlays.
+        A modern, actively maintained driver and companion app for Lenovo Hackintosh laptops — built upon YogaSMC with accurate 65+ model detection, obsidian Bento UI, and 100% localized floating HUD overlays.
       </p>
       <div class="cta-row">
         <a class="btn-primary" href="https://github.com/ConradZn/LenSMC/releases/latest">
           <span>⬇</span>
-          <span data-i18n="ctaDownload">Download LenSMC v1.0.1</span>
+          <span data-i18n="ctaDownload">Download LenSMC v1.1.0</span>
         </a>
         <a class="btn-secondary" href="https://github.com/ConradZn/LenSMC" target="_blank" rel="noopener">
           <span data-i18n="ctaSource">View on GitHub</span>
         </a>
       </div>
-      <div class="meta-note" data-i18n="metaNote">Native SwiftUI · 0 third-party dependencies · Zero kext changes required</div>
+      <div class="meta-note" data-i18n="metaNote">LenSMC.kext (GPL-2.0, based on YogaSMC) + Native SwiftUI App · macOS 13–26 Tahoe</div>
     </section>
 
     <!-- Interactive UI + Localized HUD Simulator -->
@@ -644,7 +644,7 @@
               <span>Lenovo IdeaPad S540-14IWL</span>
               <span class="mt-badge">81ND</span>
             </div>
-            <div class="mock-sub">Intel Core i3-8145U · PCI Fingerprint (17aa:3908, 17aa:39f2) · ReYogaSMC v2.2.1</div>
+            <div class="mock-sub">Intel Core i3-8145U · PCI Fingerprint (17aa:3908, 17aa:39f2) · LenSMC.kext v1.1.0</div>
           </div>
         </div>
         <div class="status-chip" style="background:rgba(180,72,250,0.16); border-color:rgba(180,72,250,0.42);">
@@ -702,7 +702,7 @@
       <div class="section-eyebrow" data-i18n="whyEyebrow">Why I built LenSMC</div>
       <h2 class="section-title" data-i18n="whyTitle">Built to fix the rough edges — and stay updated.</h2>
       <p class="section-desc" data-i18n="whyDesc">
-        The underlying ReYogaSMC.kext / YogaSMC.kext kernel drivers are rock-solid, but the companion app deserved accurate hardware detection, a clean modern design, true multi-language overlays, and ongoing maintenance.
+        Built upon the original YogaSMC project, LenSMC brings an updated kernel driver for modern macOS alongside accurate hardware detection, a clean modern design, true multi-language overlays, and ongoing maintenance.
       </p>
 
       <div class="grid-2">
@@ -729,13 +729,13 @@
       </div>
     </section>
 
-    <!-- No Kext Modification Callout -->
+    <!-- LenSMC.kext Callout -->
     <section class="section">
       <div class="callout">
         <div>
-          <h3 data-i18n="kextTitle">🔌 Zero kext modifications required</h3>
+          <h3 data-i18n="kextTitle">🧩 Own LenSMC.kext — built upon YogaSMC</h3>
           <p data-i18n="kextDesc">
-            LenSMC talks natively to your existing <code>ReYogaSMC.kext</code> or <code>YogaSMC.kext</code> via the standard IOKit <code>IdeaVPC</code> / <code>ThinkVPC</code> / <code>ReYogaSMCUserClient</code> interface. You don't need to touch your OpenCore EFI at all — just quit the old app and launch LenSMC.
+            LenSMC ships with its own open-source kernel driver <code>LenSMC.kext</code> (GPL-2.0, derived from <code>YogaSMC</code>) updated for macOS 13–26 Tahoe with DYTC v4/v5 support and validated ACPI controls. Drop it into <code>EFI/OC/Kexts/</code> after Lilu &amp; VirtualSMC — or use <code>LenSMC.app</code> with an existing YogaSMC setup.
           </p>
         </div>
       </div>
@@ -763,13 +763,13 @@
       <div class="grid-3">
         <div class="card">
           <div class="card-icon">1</div>
-          <h3 data-i18n="s1Title">Keep your kext</h3>
-          <p data-i18n="s1Desc">Ensure ReYogaSMC.kext (v2.x) or YogaSMC.kext is already loaded in your OpenCore EFI. No EFI edits needed.</p>
+          <h3 data-i18n="s1Title">Install LenSMC.kext</h3>
+          <p data-i18n="s1Desc">Add LenSMC.kext to EFI/OC/Kexts/ after Lilu &amp; VirtualSMC (or keep your existing YogaSMC kext).</p>
         </div>
         <div class="card">
           <div class="card-icon">2</div>
           <h3 data-i18n="s2Title">Install LenSMC.app</h3>
-          <p data-i18n="s2Desc">Quit ReYogaSMC.app if running, download LenSMC-v1.0.0.dmg, and drag LenSMC.app to /Applications.</p>
+          <p data-i18n="s2Desc">Download LenSMC-v1.1.0.dmg and drag LenSMC.app to /Applications.</p>
         </div>
         <div class="card">
           <div class="card-icon">3</div>
@@ -801,17 +801,17 @@
     const i18n = {
       en: {
         navWhy: "Why LenSMC", navModels: "Models", navInstall: "Install",
-        heroBadge: "v1.0.1 · Works with ReYogaSMC.kext & YogaSMC.kext · macOS 13–26 Tahoe",
+        heroBadge: "v1.1.0 · Includes LenSMC.kext (based on YogaSMC) + LenSMC.app · macOS 13–26 Tahoe",
         heroTitle1: "Lenovo hardware control,", heroTitle2: "crafted for macOS.",
-        heroSub: "A modern, actively maintained companion app for Lenovo Hackintosh laptops. Accurate model identification across 65+ machines, obsidian Bento UI, and 100% localized floating HUD overlays.",
-        ctaDownload: "Download LenSMC v1.0.1", ctaSource: "View on GitHub",
-        metaNote: "Native SwiftUI · 0 third-party dependencies · Zero kext changes required",
+        heroSub: "A modern, actively maintained driver and companion app for Lenovo Hackintosh laptops — built upon YogaSMC with accurate 65+ model detection, obsidian Bento UI, and 100% localized floating HUD overlays.",
+        ctaDownload: "Download LenSMC v1.1.0", ctaSource: "View on GitHub",
+        metaNote: "LenSMC.kext (GPL-2.0, based on YogaSMC) + Native SwiftUI App · macOS 13–26 Tahoe",
         tabDash: "Dashboard", tabPower: "Power & Battery", tabControls: "Controls", tabSystem: "System",
         driverActive: "Driver Active · IdeaVPC", thermalDemo: "Balanced · DYTC v4 (Fn+Q)",
         simTitle: "Try the localized HUD", simClick: "Click to test",
         btnBacklight: "Keyboard Backlight", btnThermal: "Thermal Profile", btnFnLock: "Fn Lock", btnCons: "Conservation Mode",
         whyEyebrow: "Why I built LenSMC", whyTitle: "Built to fix the rough edges — and stay updated.",
-        whyDesc: "The underlying ReYogaSMC.kext / YogaSMC.kext kernel drivers are rock-solid, but the companion app deserved accurate hardware detection, a clean modern design, true multi-language overlays, and ongoing maintenance.",
+        whyDesc: "Built upon the original YogaSMC project, LenSMC brings an updated kernel driver for modern macOS alongside accurate hardware detection, a clean modern design, true multi-language overlays, and ongoing maintenance.",
         f1Title: "Accurate Lenovo Model Detection",
         f1Desc: "Shared Intel PCH IMEI IDs (like 17aa:3805) caused Intel laptops to show up as unrelated AMD gaming models. LenSMC reads motherboard-level PCI fingerprints (MCHC, IGPU, LPCB) with strict Intel vs. AMD guards across 65+ Lenovo models.",
         f2Title: "Redesigned Obsidian Bento UI",
@@ -819,14 +819,14 @@
         f3Title: "100% Localized UI & Floating HUD",
         f3Desc: "Supports Czech, English, Slovak, German, Spanish, and Italian — including every hardware hotkey popup (Keyboard Backlight, Fn+Q, Fn Lock, Mic Mute, Touchpad, Camera, Yoga Mode). No hardcoded English OSD strings.",
         f4Title: "Actively Maintained & Kept Up to Date",
-        f4Desc: "Written in pure SwiftUI & AppKit with zero third-party frameworks so it stays fast, lightweight, and continuously updated for new macOS releases including macOS 26 Tahoe and newer Lenovo models.",
-        kextTitle: "🔌 Zero kext modifications required",
-        kextDesc: "LenSMC talks natively to your existing ReYogaSMC.kext or YogaSMC.kext via the standard IOKit IdeaVPC / ThinkVPC / ReYogaSMCUserClient interface. You don't need to touch your OpenCore EFI at all — just quit the old app and launch LenSMC.",
+        f4Desc: "Written in pure SwiftUI & AppKit with zero third-party frameworks plus its own C++ LenSMC.kext, continuously maintained for new macOS releases including macOS 26 Tahoe and newer Lenovo models.",
+        kextTitle: "🧩 Own LenSMC.kext — built upon YogaSMC",
+        kextDesc: "LenSMC ships with its own open-source kernel driver LenSMC.kext (GPL-2.0, derived from YogaSMC) updated for macOS 13–26 Tahoe with DYTC v4/v5 support and validated ACPI controls. Drop it into EFI/OC/Kexts/ after Lilu & VirtualSMC — or use LenSMC.app with an existing YogaSMC setup.",
         modelsEyebrow: "Hardware Database", modelsTitle: "65+ Lenovo laptops recognized out of the box",
         modelsDesc: "Combines OEM DMI codes, driver machine types, and motherboard PCI subsystem fingerprints across major Lenovo families.",
         installEyebrow: "Quick Start", installTitle: "Up and running in 30 seconds",
-        s1Title: "Keep your kext", s1Desc: "Ensure ReYogaSMC.kext (v2.x) or YogaSMC.kext is already loaded in your OpenCore EFI. No EFI edits needed.",
-        s2Title: "Install LenSMC.app", s2Desc: "Quit ReYogaSMC.app if running, download LenSMC-v1.0.1.dmg, and drag LenSMC.app to /Applications.",
+        s1Title: "Install LenSMC.kext", s1Desc: "Add LenSMC.kext to EFI/OC/Kexts/ after Lilu & VirtualSMC (or keep your existing YogaSMC kext).",
+        s2Title: "Install LenSMC.app", s2Desc: "Download LenSMC-v1.1.0.dmg and drag LenSMC.app to /Applications.",
         s3Title: "Enjoy Native HUD", s3Desc: "Open LenSMC, press Fn+Space or Fn+Q to see your localized HUD, and toggle Launch at Login in System.",
         hud: {
           backlight: [
@@ -851,17 +851,17 @@
       },
       cs: {
         navWhy: "Proč LenSMC", navModels: "Modely", navInstall: "Instalace",
-        heroBadge: "v1.0.1 · Funguje s ReYogaSMC.kext i YogaSMC.kext · macOS 13–26 Tahoe",
+        heroBadge: "v1.1.0 · Včetně LenSMC.kext (založeno na YogaSMC) + LenSMC.app · macOS 13–26 Tahoe",
         heroTitle1: "Ovládání Lenovo notebooku,", heroTitle2: "vytvořené pro macOS.",
-        heroSub: "Moderní, aktivně udržovaná doprovodná aplikace pro Lenovo Hackintosh notebooky. Přesná detekce 65+ modelů, tmavé obsidian Bento UI a 100% přeložený plovoucí HUD.",
-        ctaDownload: "Stáhnout LenSMC v1.0.1", ctaSource: "Zobrazit na GitHubu",
-        metaNote: "Nativní SwiftUI · 0 externích knihoven · Žádné úpravy kextu nejsou potřeba",
+        heroSub: "Moderní, aktivně udržovaný ovladač a aplikace pro Lenovo Hackintosh notebooky — vycházející z YogaSMC s přesnou detekcí 65+ modelů, tmavým obsidian Bento UI a 100% přeloženým HUD.",
+        ctaDownload: "Stáhnout LenSMC v1.1.0", ctaSource: "Zobrazit na GitHubu",
+        metaNote: "LenSMC.kext (GPL-2.0, založeno na YogaSMC) + Nativní SwiftUI aplikace · macOS 13–26 Tahoe",
         tabDash: "Přehled", tabPower: "Napájení", tabControls: "Ovládání", tabSystem: "Systém",
         driverActive: "Ovladač aktivní · IdeaVPC", thermalDemo: "Vyvážený · DYTC v4 (Fn+Q)",
         simTitle: "Vyzkoušej přeložený HUD", simClick: "Klikni pro náhled",
         btnBacklight: "Podsvícení klávesnice", btnThermal: "Tepelný režim", btnFnLock: "Zámek kláves Fn", btnCons: "Šetrný režim baterie",
         whyEyebrow: "Proč LenSMC vznikla", whyTitle: "Vyrobeno, aby to konečně sedělo — a zůstalo aktuální.",
-        whyDesc: "Kernelové ovladače ReYogaSMC.kext / YogaSMC.kext fungují skvěle, ale samotná aplikace si zasloužila správnou detekci modelů, moderní design, plnou češtinu i pro klávesové HUDy a pravidelné aktualizace.",
+        whyDesc: "LenSMC staví na původním projektu YogaSMC a přináší aktualizovaný kernelový ovladač LenSMC.kext pro moderní macOS spolu s přesnou detekcí modelů, čistým designem, plnou češtinou i pro HUD a pravidelnými aktualizacemi.",
         f1Title: "Přesná detekce modelů Lenovo",
         f1Desc: "Sdílené PCH IMEI ID (např. 17aa:3805) způsobovaly, že se Intel notebook hlásil jako jiný AMD herní model. LenSMC čte skutečný PCI otisk základní desky (MCHC, IGPU, LPCB) s ochranou Intel vs. AMD pro 65+ modelů.",
         f2Title: "Zcela nové Obsidian Bento UI",
@@ -869,14 +869,14 @@
         f3Title: "100% přeložené rozhraní i plovoucí HUD",
         f3Desc: "Podporuje češtinu, angličtinu, slovenštinu, němčinu, španělštinu a italštinu — včetně všech oznámení při stisku Fn kláves (Podsvícení klávesnice, Fn+Q, Zámek Fn, Mikrofon, Touchpad, Kamera, Yoga režimy).",
         f4Title: "Aktivní vývoj a dlouhodobá údržba",
-        f4Desc: "Napsáno v čistém SwiftUI & AppKit bez externích závislostí, aby aplikace zůstala rychlá, lehká a průběžně aktualizovaná pro nové verze macOS (včetně macOS 26 Tahoe) i další modely Lenovo.",
-        kextTitle: "🔌 Kext není potřeba vůbec upravovat",
-        kextDesc: "LenSMC komunikuje nativně s tvým stávajícím ReYogaSMC.kext nebo YogaSMC.kext přes standardní IOKit rozhraní IdeaVPC / ThinkVPC / ReYogaSMCUserClient. Na EFI nemusíš sáhnout — stačí vypnout starou aplikaci a spustit LenSMC.",
+        f4Desc: "Čisté SwiftUI & AppKit bez externích závislostí + vlastní C++ LenSMC.kext, průběžně udržovaný pro nové verze macOS (včetně macOS 26 Tahoe) i další modely Lenovo.",
+        kextTitle: "🧩 Vlastní LenSMC.kext — založený na YogaSMC",
+        kextDesc: "Součástí projektu je vlastní open-source ovladač LenSMC.kext (GPL-2.0, vycházející z YogaSMC) aktualizovaný pro macOS 13–26 Tahoe s podporou DYTC v4/v5 a ověřeným řízením ACPI. Přidej ho do EFI/OC/Kexts/ za Lilu a VirtualSMC — nebo používej LenSMC.app se stávajícím YogaSMC kextem.",
         modelsEyebrow: "Databáze hardwaru", modelsTitle: "65+ notebooků Lenovo rozpoznaných automaticky",
         modelsDesc: "Kombinuje OEM DMI kódy, strojové typy ovladače a PCI otisky základních desek napříč hlavními řadami Lenovo.",
         installEyebrow: "Rychlý start", installTitle: "Hotovo za 30 sekund",
-        s1Title: "Kext nech jak je", s1Desc: "Ujisti se, že máš v OpenCore EFI nahraný ReYogaSMC.kext (v2.x) nebo YogaSMC.kext. Žádné úpravy EFI netřeba.",
-        s2Title: "Nainstaluj LenSMC.app", s2Desc: "Ukonči starou aplikaci ReYogaSMC.app, stáhni LenSMC-v1.0.1.dmg a přetáhni LenSMC.app do Aplikací.",
+        s1Title: "Nainstaluj LenSMC.kext", s1Desc: "Přidej LenSMC.kext do EFI/OC/Kexts/ za Lilu a VirtualSMC (nebo nech stávající YogaSMC kext).",
+        s2Title: "Nainstaluj LenSMC.app", s2Desc: "Stáhni LenSMC-v1.1.0.dmg a přetáhni LenSMC.app do Aplikací.",
         s3Title: "Užívej nativní HUD", s3Desc: "Spusť LenSMC, stiskni Fn+Mezerník nebo Fn+Q pro český HUD a v záložce Systém zapni Spustit po přihlášení.",
         hud: {
           backlight: [

@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-// ReYogaSMC / YogaSMC UserClient public ABI selectors
+// LenSMC / YogaSMC UserClient public ABI selectors
 enum {
     kLenSMCUCOpen = 0,
     kLenSMCUCClose = 1,

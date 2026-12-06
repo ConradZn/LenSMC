@@ -38,7 +38,7 @@ private func lenSMCNotificationCallback(
     bridge.receiveNotification(event: notification.event, data: notification.data)
 }
 
-/// Core hardware controller bridging LenSMC UI <-> ReYogaSMC.kext / YogaSMC.kext (IOKit + Mach notifications)
+/// Core hardware controller bridging LenSMC UI <-> LenSMC.kext / YogaSMC.kext (IOKit + Mach notifications)
 /// plus AppleSMC temperature sensors and AppleSmartBattery telemetry.
 final class LenovoHardwareBridge: ObservableObject {
     // Preferences
@@ -221,7 +221,7 @@ final class LenovoHardwareBridge: ObservableObject {
     private func openDriverIfNeeded() {
         if serviceHandle != 0 { return }
 
-        let candidateClasses = ["IdeaVPC", "ThinkVPC", "DYVPC", "ReYogaVPC", "YogaVPC"]
+        let candidateClasses = ["IdeaVPC", "ThinkVPC", "DYVPC", "LenVPC", "YogaVPC"]
         var foundService: io_service_t = 0
         var foundName = ""
 
@@ -250,7 +250,7 @@ final class LenovoHardwareBridge: ObservableObject {
 
         serviceHandle = foundService
 
-        // Open ReYogaSMCUserClient for Mach hotkey notifications
+        // Open LenSMCUserClient / YogaSMCUserClient for Mach hotkey notifications
         var connect: io_connect_t = 0
         var notifOK = false
         if IOServiceOpen(foundService, mach_task_self_, 0, &connect) == kIOReturnSuccess, connect != 0 {
@@ -418,7 +418,7 @@ final class LenovoHardwareBridge: ObservableObject {
             bluetooth: capFlag(["Bluetooth", "BTCap"]),
             touchpad: capFlag(["TouchPad", "Touchpad", "TouchPadCap"]),
             keyboardBacklight: avail.backlight || capFlag(["KeyboardBacklight", "Backlight"]),
-            yogaWMI: Self.serviceExists("ReYogaWMI") || Self.serviceExists("YogaWMI")
+            yogaWMI: Self.serviceExists("LenWMI") || Self.serviceExists("YogaWMI") || Self.serviceExists("ReYogaWMI")
         )
 
         let batTemp = liveBat.temperatureC ?? batSMC?.celsius
@@ -448,7 +448,7 @@ final class LenovoHardwareBridge: ObservableObject {
         }
     }
 
-    // MARK: - Controls (Write to ReYogaSMC.kext / YogaSMC.kext)
+    // MARK: - Controls (Write to LenSMC.kext / YogaSMC.kext)
 
     func setConservationMode(_ enabled: Bool) {
         sendControl(property: "ConservationMode", value: enabled) { [weak self] ok in
@@ -868,7 +868,7 @@ final class LenovoHardwareBridge: ObservableObject {
         if let info = props["VersionInfo"] as? String, !info.isEmpty { return info }
         if let build = props["Build"] as? String, !build.isEmpty { return build }
         if let v = props["CFBundleShortVersionString"] as? String, !v.isEmpty { return v }
-        return "ReYogaSMC / YogaSMC"
+        return "LenSMC / YogaSMC"
     }
 
     private static func readDSDTTableID() -> String {
