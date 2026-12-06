@@ -12,8 +12,45 @@
 <p align="center">
   <a href="https://conradzn.github.io/LenSMC/">🌐 Website</a> ·
   <a href="https://github.com/ConradZn/LenSMC/releases/latest">⬇️ Download Latest Release (App + Kext)</a> ·
-  <a href="#why-lensmc">✨ Why LenSMC?</a> ·
-  <a href="#lensmckext">🧩 LenSMC.kext</a>
+  <a href="#-screenshots">📸 Screenshots</a> ·
+  <a href="#-why-lensmc">✨ Why LenSMC?</a> ·
+  <a href="#-lensmckext">🧩 LenSMC.kext</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-13%20%E2%80%93%2026%20Tahoe-9E3CE8?style=flat-square&logo=apple&logoColor=white" alt="macOS 13-26 Tahoe" />
+  <img src="https://img.shields.io/badge/SwiftUI%20%2B%20C%2B%2B%20Kext-Zero%20Dependencies-6355D4?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + Kext" />
+  <img src="https://img.shields.io/badge/Languages-EN%20%C2%B7%20CS%20%C2%B7%20SK%20%C2%B7%20DE%20%C2%B7%20ES%20%C2%B7%20IT-7D2FF1?style=flat-square" alt="6 Languages" />
+  <img src="https://img.shields.io/badge/Identity-PrismUI-A758FF?style=flat-square" alt="PrismUI Identity" />
+</p>
+
+---
+
+## 📸 Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" width="880" alt="LenSMC — Dashboard (English UI)" />
+  <br/>
+  <sub><strong>Dashboard</strong> — Live Lenovo model detection (65+ models), CPU &amp; battery thermals, glowing battery health ring, keyboard backlight, and instant hardware toggles.</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/screenshots/power.png" width="100%" alt="LenSMC — Power & Battery" /><br/>
+      <sub><strong>Power &amp; Battery</strong> — Battery Conservation (~60%), Rapid Charge, Lenovo DYTC thermal profiles (<code>Fn+Q</code>), and full <code>AppleSmartBattery</code> telemetry.</sub>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <img src="docs/screenshots/controls.png" width="100%" alt="LenSMC — Controls & HUD Preview" /><br/>
+      <sub><strong>Controls &amp; HUD</strong> — 3-level Keyboard Backlight deck, Fn Lock, Always-On USB, hardware capability indicators, and 1-click localized HUD overlay previews.</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/menubar.png" width="320" alt="LenSMC — Menu Bar Quick Panel" />
+  <br/>
+  <sub><strong>Menu Bar Quick Panel (<code>L✦</code>)</strong> — Instant live CPU temperature, battery percentage, DYTC mode, keyboard backlight, and 2×2 quick toggles.</sub>
 </p>
 
 ---
