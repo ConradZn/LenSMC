@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="LenSMC"
 BUNDLE_ID="io.github.conradzn.lensmc"
-VERSION="1.0.0"
-BUILD_NUM="1"
+VERSION="1.0.1"
+BUILD_NUM="2"
 
 BUILD_DIR="$ROOT_DIR/build"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
@@ -21,7 +21,7 @@ if [[ ! -f "$BIN_PATH" ]]; then
     exit 1
 fi
 
-echo "==> Generating Ploma L✦ AppIcon.icns..."
+echo "==> Generating L✦ AppIcon.icns..."
 mkdir -p "$ASSETS_DIR"
 "$BIN_PATH" --render-icons "$ASSETS_DIR"
 iconutil -c icns "$ASSETS_DIR/AppIcon.iconset" -o "$ASSETS_DIR/AppIcon.icns"
@@ -68,7 +68,7 @@ cat > "$APP_BUNDLE/Contents/Info.plist" <<EOF
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 ConradZn. Ploma Edition.</string>
+    <string>Developed by ConradZn.</string>
 </dict>
 </plist>
 EOF

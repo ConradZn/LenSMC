@@ -47,7 +47,7 @@ struct LenL10n {
         }
     }
 
-    // Navigation Tabs (Top Ploma Pill Bar)
+    // Navigation Tabs (Top Pill Bar)
     var tabDashboard: String { pick(cs: "Přehled", en: "Dashboard", sk: "Prehľad", de: "Übersicht", es: "Panel", it: "Panoramica") }
     var tabPower: String { pick(cs: "Napájení", en: "Power & Battery", sk: "Napájanie", de: "Energie", es: "Energía", it: "Energia") }
     var tabControls: String { pick(cs: "Ovládání", en: "Controls", sk: "Ovládanie", de: "Steuerung", es: "Controles", it: "Controlli") }
