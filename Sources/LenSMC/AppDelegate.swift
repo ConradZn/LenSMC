@@ -15,8 +15,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var studioWindow: NSWindow?
     private var outsideClickMonitor: Any?
     private var localKeyMonitor: Any?
+    private var activityToken: NSObjectProtocol?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Prevent macOS App Nap from delaying Mach hotkey notifications (allows normal system sleep)
+        activityToken = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiatedAllowingIdleSystemSleep, .latencyCritical],
+            reason: "Deliver instant hardware hotkey HUD overlays"
+        )
         NSApp.setActivationPolicy(.accessory)
         NSApp.applicationIconImage = LenSMCIcon.fullColorNSImage(size: 512)
 
@@ -37,6 +43,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        if let token = activityToken {
+            ProcessInfo.processInfo.endActivity(token)
+            activityToken = nil
+        }
         bridge.stop()
     }
 
