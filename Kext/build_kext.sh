@@ -7,7 +7,7 @@ SDK_DIR="$KEXT_DIR/.sdk"
 BUILD_DIR="$ROOT_DIR/build"
 OBJ_DIR="$BUILD_DIR/kext_obj"
 KEXT_BUNDLE="$BUILD_DIR/LenSMC.kext"
-MODULE_VERSION="1.1.0"
+MODULE_VERSION="1.0.0"
 
 # 1. Bootstrap locked MacKernelSDK, Lilu & VirtualSMC headers into Kext/.sdk (gitignored)
 mkdir -p "$SDK_DIR"
