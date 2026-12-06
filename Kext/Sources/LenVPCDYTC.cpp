@@ -485,9 +485,17 @@ bool LenVPC::setDYTC(int funcmode, int perfmode) {
 
     DYTC_RESULT result;
 
-    const bool enabled = !(funcmode == DYTC_FUNCTION_MMC && perfmode == DYTC_MODE_BALANCE);
-    if (!DYTCCommand(dytc_set_cmd, &result, funcmode, perfmode, enabled))
-        return false;
+    const bool isMMCBalance = (funcmode == DYTC_FUNCTION_MMC && perfmode == DYTC_MODE_BALANCE);
+    const bool enabled = !isMMCBalance;
+    if (!DYTCCommand(dytc_set_cmd, &result, funcmode, perfmode, enabled)) {
+        // DYTC v4 firmware (e.g. IdeaPad S540) rejects validF=0 with DYTC_MODE_INVALID (10)
+        // and expects validF=1 (0x001FB001) or DYTC_CMD_RESET (0x1FF) to return to Standard/Balance.
+        if (!isMMCBalance ||
+            (!DYTCCommand(dytc_set_cmd, &result, funcmode, perfmode, true) &&
+             !DYTCCommand(dytc_reset_cmd, &result))) {
+            return false;
+        }
+    }
 
     return updateDYTC();
 }

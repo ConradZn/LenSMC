@@ -569,8 +569,26 @@ final class LenovoHardwareBridge: ObservableObject {
                 return
             }
 
-            let status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, normalized as CFString)
-            Thread.sleep(forTimeInterval: 0.08)
+            var status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, normalized as CFString)
+
+            // DYTC v4 firmware (e.g. IdeaPad S540) rejects SET(MMC, Balance, validF=0) with FirmwareError=10;
+            // fall back cleanly to validF=1 (0x001FB001) and DYTC_CMD_RESET (0x1FF) so Balance always works.
+            if normalized == "Balance" {
+                Thread.sleep(forTimeInterval: 0.05)
+                let snap = self.readRegistryProperties(self.serviceHandle)
+                let curPerf = ((snap?["DYTC"] as? [String: Any])?["PerfMode"] as? String) ?? ""
+                if !curPerf.lowercased().contains("bal") {
+                    status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, NSNumber(value: UInt32(0x001FB001)))
+                    Thread.sleep(forTimeInterval: 0.05)
+                    let snap2 = self.readRegistryProperties(self.serviceHandle)
+                    let curPerf2 = ((snap2?["DYTC"] as? [String: Any])?["PerfMode"] as? String) ?? ""
+                    if !curPerf2.lowercased().contains("bal") {
+                        status = IORegistryEntrySetCFProperty(self.serviceHandle, "DYTCMode" as CFString, NSNumber(value: UInt32(0x000001FF)))
+                    }
+                }
+            }
+
+            Thread.sleep(forTimeInterval: 0.06)
             self.readDriverAndSensors(triggerUpdate: true)
 
             DispatchQueue.main.async {
