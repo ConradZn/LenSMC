@@ -63,8 +63,8 @@ struct LenL10n {
     // Common States
     var onLabel: String { pick(cs: "Zapnuto", en: "On", sk: "Zapnuté", de: "Ein", es: "Activado", it: "Attivo") }
     var offLabel: String { pick(cs: "Vypnuto", en: "Off", sk: "Vypnuté", de: "Aus", es: "Desactivado", it: "Spento") }
-    var lowLabel: String { pick(cs: "Nízké", en: "Low", sk: "Nízke", de: "Niedrig", es: "Bajo", it: "Basso") }
-    var highLabel: String { pick(cs: "Vysoké", en: "High", sk: "Vysoké", de: "Hoch", es: "Alto", it: "Alto") }
+    var lowLabel: String { pick(cs: "Mírné", en: "Low", sk: "Mierne", de: "Niedrig", es: "Bajo", it: "Basso") }
+    var highLabel: String { pick(cs: "Max", en: "Max", sk: "Max", de: "Max", es: "Máx", it: "Max") }
     var unavailable: String { pick(cs: "Nedostupné", en: "Unavailable", sk: "Nedostupné", de: "Nicht verfügbar", es: "No disponible", it: "Non disponibile") }
     var readyLabel: String { pick(cs: "Připraveno", en: "Ready", sk: "Pripravené", de: "Bereit", es: "Listo", it: "Pronto") }
 
