@@ -5,38 +5,43 @@
 <h1 align="center">LenSMC</h1>
 
 <p align="center">
-  <strong>Modern macOS companion app for Lenovo laptops running <code>ReYogaSMC.kext</code> / <code>YogaSMC.kext</code>.</strong><br/>
-  Accurate hardware identification · Modern dark obsidian Bento UI · 100% localized floating HUD overlays · Actively maintained.
+  <strong>Complete macOS driver (<code>LenSMC.kext</code>) &amp; modern companion app (<code>LenSMC.app</code>) for Lenovo laptops.</strong><br/>
+  Built upon <strong>YogaSMC</strong> · Accurate 65+ model detection · Modern obsidian Bento UI · 100% localized floating HUD · Actively maintained.
 </p>
 
 <p align="center">
   <a href="https://conradzn.github.io/LenSMC/">🌐 Website</a> ·
-  <a href="https://github.com/ConradZn/LenSMC/releases/latest">⬇️ Download Latest Release</a> ·
+  <a href="https://github.com/ConradZn/LenSMC/releases/latest">⬇️ Download Latest Release (App + Kext)</a> ·
   <a href="#why-lensmc">✨ Why LenSMC?</a> ·
-  <a href="#no-kext-changes-needed">🔌 Kext Compatibility</a>
+  <a href="#lensmckext">🧩 LenSMC.kext</a>
 </p>
 
 ---
 
 ## ✨ Why LenSMC?
 
-Existing companion apps for `YogaSMC.kext` / `ReYogaSMC.kext` work well at the kernel level, but the user-facing app had several limitations that motivated building **LenSMC** from scratch:
+**LenSMC** is a modern, actively maintained evolution of **[YogaSMC](https://github.com/zhen-zen/YogaSMC)** — delivering both an updated kernel driver (`LenSMC.kext`) and a completely rebuilt macOS companion app (`LenSMC.app`):
 
-1. **Accurate Lenovo Model Detection (65+ models)**  
-   Shared Intel PCH PCI subsystem IDs (such as `IMEI 17aa:3805`) caused Intel laptops like the **Lenovo IdeaPad S540-14IWL (`81ND`)** to be misidentified as unrelated AMD gaming models. LenSMC reads motherboard-level PCI fingerprints (`MCHC`, `IGPU`, `GFX0`, `LPCB`, `HDEF`) combined with strict Intel vs. AMD platform checks and a catalog of **65+ IdeaPad, Yoga, ThinkPad, Legion, and LOQ** machine types.
-2. **Completely Redesigned Modern Dark UI**  
-   Instead of a generic left-sidebar utility window, LenSMC features a **floating pill top navigation bar**, a **dark obsidian Bento dashboard** (`#07090D` with violet radial glow), a redesigned quick-control **menu bar popover**, and a custom sculpted **`L✦` icon**.
-3. **100% Localized Interface & Floating Hardware HUD (6 Languages)**  
-   Supports **Czech (`CS`), English (`EN`), Slovak (`SK`), German (`DE`), Spanish (`ES`), and Italian (`IT`)** — including every on-screen HUD popup when you press hardware Fn hotkeys (**Keyboard Backlight**, **Fn+Q Thermal Profile**, **Fn Lock**, **Camera**, **Mic Mute**, **Touchpad**, **Airplane Mode**, **Yoga Mode**). No more hardcoded English overlays.
-4. **Actively Maintained & Kept Up to Date**  
-   Built with native SwiftUI & AppKit (SwiftPM, zero third-party dependencies) and actively maintained for modern macOS versions including **macOS Tahoe (26.x)**, Sonoma, Sequoia, and Ventura.
+1. **Updated Kernel Driver (`LenSMC.kext`) Built from YogaSMC**  
+   Based on the original [YogaSMC](https://github.com/zhen-zen/YogaSMC) ACPI/EC/SMC driver (GPL-2.0) and brought up to date for modern macOS releases including **macOS 26 Tahoe**, with reliable DYTC v4/v5 thermal profile readback, validated ACPI control transactions, and clean `LenSMCUserClient` Mach hotkey notifications.
+2. **Accurate Lenovo Model Detection (65+ models)**  
+   Shared Intel PCH PCI subsystem IDs (such as `IMEI 17aa:3805`) previously caused Intel laptops like the **Lenovo IdeaPad S540-14IWL (`81ND`)** to be misidentified as unrelated AMD models. LenSMC reads motherboard-level PCI fingerprints (`MCHC`, `IGPU`, `GFX0`, `LPCB`, `HDEF`) with strict Intel vs. AMD platform checks across **65+ IdeaPad, Yoga, ThinkPad, Legion, and LOQ** models.
+3. **Completely Redesigned Modern Dark UI**  
+   No generic left-sidebar utility window. LenSMC introduces a **floating pill top navigation bar**, a **dark obsidian Bento dashboard** (`#07090D` with violet ambient glow), a compact **`L✦` menu bar popover**, and a custom sculpted **`L✦` icon**.
+4. **100% Localized Interface & Floating Hardware HUD (6 Languages)**  
+   Supports **Czech (`CS`), English (`EN`), Slovak (`SK`), German (`DE`), Spanish (`ES`), and Italian (`IT`)** — including every on-screen HUD popup when pressing hardware Fn keys (**Keyboard Backlight**, **Fn+Q Thermal Profile**, **Fn Lock**, **Camera**, **Mic Mute**, **Touchpad**, **Airplane Mode**, **Yoga Mode**).
+5. **Actively Maintained & Kept Up to Date**  
+   Pure SwiftUI & AppKit (`LenSMC.app`, zero external dependencies) + reproducible C++ kernel build (`Kext/build_kext.sh`), kept continuously updated for new macOS versions and Lenovo models.
 
 ---
 
-## 🔌 No Kext Changes Needed
+## 🧩 LenSMC.kext
 
-> **Do you need to modify or replace your kext?**  
-> **No!** LenSMC communicates directly with your existing **`ReYogaSMC.kext`** (v2.x) or **`YogaSMC.kext`** over the standard IOKit `IdeaVPC` / `ThinkVPC` / `DYVPC` / `ReYogaSMCUserClient` interface. Your OpenCore EFI and kexts stay completely untouched.
+The [`Kext/`](Kext/) directory contains the full source code for **`LenSMC.kext`** (`io.github.conradzn.LenSMC`), derived from **YogaSMC** and licensed under **GPL-2.0**:
+
+- Supports **IdeaPad / Yoga (`IdeaVPC` + `IdeaSMC`)**, **ThinkPad (`ThinkVPC` + `ThinkSMC`)**, **DYTC (`DYVPC` + `DYSMC`)**, **WMI (`LenWMI`)**, and **HIDD (`LenHIDD`)**.
+- Requires **Lilu.kext** (≥ 1.4.5) and **VirtualSMC.kext** (≥ 1.1.4) loaded before `LenSMC.kext` in `EFI/OC/Kexts/`.
+- `LenSMC.app` also remains backward-compatible with existing `YogaSMC.kext` installations if you prefer to keep your current EFI unchanged.
 
 ---
 
@@ -48,35 +53,46 @@ Existing companion apps for `YogaSMC.kext` / `ReYogaSMC.kext` work well at the k
   - **Power & Battery**: Battery Conservation (~60% charge limit), Rapid Charge, Lenovo DYTC thermal profile viewer (`Quiet / Balanced / Performance`), and full `AppleSmartBattery` diagnostics (health %, cycles, mAh, voltage, wattage, adapter watts).
   - **Controls**: Visual Keyboard Backlight deck, Fn Lock, Always-On USB (`Off / AC Only / AC + Battery`), hardware capability chips, and **one-click localized HUD preview buttons**.
   - **System**: Instant 6-language switcher, Launch at Login (`SMAppService`), HUD toggle, and full hardware diagnostics with one-click **Copy Report**.
-- **Floating HUD / OSD**: Smooth borderless obsidian HUD with segmented violet level meters whenever you press `Fn + Space`, `Fn + Q`, `Fn + Esc`, or hardware media/privacy keys.
 
 ---
 
 ## 📦 Installation
 
-1. Make sure you already have **`ReYogaSMC.kext`** (recommended) or **`YogaSMC.kext`** loaded in your OpenCore EFI.
-2. Quit `ReYogaSMC.app` or `YogaSMC.app` if running (only one companion app can hold the `ReYogaSMCUserClient` Mach notification port at a time).
-3. Download **`LenSMC-v1.0.1.dmg`** (or `.zip`) from the [Releases page](https://github.com/ConradZn/LenSMC/releases/latest) and drag **LenSMC.app** into `/Applications`.
-4. Open **LenSMC** — it automatically detects your system language and connects to your kext.
+### 1. Kernel Driver (`LenSMC.kext`)
+1. Download **`LenSMC.kext-v1.1.0.zip`** from the [Releases page](https://github.com/ConradZn/LenSMC/releases/latest) and extract **`LenSMC.kext`**.
+2. Copy `LenSMC.kext` into `EFI/OC/Kexts/` (removing any older `YogaSMC.kext` so they don't conflict).
+3. Add `LenSMC.kext` to `config.plist → Kernel → Add` **after** `Lilu.kext` and `VirtualSMC.kext`.
+
+*(Already running a compatible YogaSMC kext in your EFI? You can install `LenSMC.app` directly without touching your EFI first.)*
+
+### 2. Companion App (`LenSMC.app`)
+1. Quit any older YogaSMC menu bar app if running.
+2. Download **`LenSMC-v1.1.0.dmg`** (or `.zip`) from [Releases](https://github.com/ConradZn/LenSMC/releases/latest) and drag **LenSMC.app** into `/Applications`.
+3. Open **LenSMC** — it automatically detects your system language and hardware model.
 
 ---
 
 ## 🛠️ Building from Source
 
-Requires macOS 13+ and Xcode Command Line Tools (`swift` 5.9+):
+Requires macOS 13+ and Xcode Command Line Tools (`swift` & `clang++`):
 
 ```bash
 git clone https://github.com/ConradZn/LenSMC.git
 cd LenSMC
+
+# Build LenSMC.app
 ./build_app.sh
-open build/LenSMC.app
+
+# Build LenSMC.kext (automatically fetches locked MacKernelSDK, Lilu & VirtualSMC headers)
+./Kext/build_kext.sh
 ```
 
 ---
 
-## 🙏 Credits
+## 📜 License & Credits
 
-- Built for the [ReYogaSMC](https://github.com/hoaug-tran/ReYogaSMC) & [YogaSMC](https://github.com/zhen-zen/YogaSMC) kernel drivers.
+- **`LenSMC.app`** (`Sources/`): MIT License — see [LICENSE](LICENSE).
+- **`LenSMC.kext`** (`Kext/`): GNU General Public License v2.0 — based on **[YogaSMC](https://github.com/zhen-zen/YogaSMC)** by Zhen. See [Kext/LICENSE](Kext/LICENSE).
 
 ---
 
