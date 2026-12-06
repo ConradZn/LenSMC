@@ -59,7 +59,7 @@ The [`Kext/`](Kext/) directory contains the full source code for **`LenSMC.kext`
 ## 📦 Installation
 
 ### 1. Kernel Driver (`LenSMC.kext`)
-1. Download **`LenSMC.kext-v1.1.0.zip`** from the [Releases page](https://github.com/ConradZn/LenSMC/releases/latest) and extract **`LenSMC.kext`**.
+1. Download **`LenSMC.kext-v1.0.zip`** from the [Releases page](https://github.com/ConradZn/LenSMC/releases/latest) and extract **`LenSMC.kext`**.
 2. Copy `LenSMC.kext` into `EFI/OC/Kexts/` (removing any older `YogaSMC.kext` so they don't conflict).
 3. Add `LenSMC.kext` to `config.plist → Kernel → Add` **after** `Lilu.kext` and `VirtualSMC.kext`.
 
@@ -67,7 +67,7 @@ The [`Kext/`](Kext/) directory contains the full source code for **`LenSMC.kext`
 
 ### 2. Companion App (`LenSMC.app`)
 1. Quit any older YogaSMC menu bar app if running.
-2. Download **`LenSMC-v1.1.0.dmg`** (or `.zip`) from [Releases](https://github.com/ConradZn/LenSMC/releases/latest) and drag **LenSMC.app** into `/Applications`.
+2. Download **`LenSMC-v1.0.dmg`** (or `.zip`) from [Releases](https://github.com/ConradZn/LenSMC/releases/latest) and drag **LenSMC.app** into `/Applications`.
 3. Open **LenSMC** — it automatically detects your system language and hardware model.
 
 ---

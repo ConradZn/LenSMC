@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="LenSMC"
 BUNDLE_ID="io.github.conradzn.lensmc"
-VERSION="1.1.0"
-BUILD_NUM="3"
+VERSION="1.0.0"
+BUILD_NUM="1"
 
 BUILD_DIR="$ROOT_DIR/build"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
