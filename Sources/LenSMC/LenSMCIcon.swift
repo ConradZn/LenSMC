@@ -114,10 +114,10 @@ enum LenSMCIcon {
                 ctx.setShadow(
                     offset: CGSize(width: 0, height: -rect.width * 0.018),
                     blur: rect.width * 0.036,
-                    color: CGColor(colorSpace: cs, components: [0.06, 0.02, 0.14, 0.42])!
+                    color: CGColor(colorSpace: cs, components: [0.02, 0.01, 0.06, 0.55])!
                 )
                 ctx.addPath(bgPath)
-                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.35, 0.12, 0.72, 1.0])!)
+                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.047, 0.043, 0.075, 1.0])!)
                 ctx.fillPath()
                 ctx.restoreGState()
             }
@@ -126,79 +126,76 @@ enum LenSMCIcon {
             ctx.addPath(bgPath)
             ctx.clip()
 
-            // Rich vibrant Tahoe purple-indigo liquid glass gradient (matches App Store / Discord / Music brightness)
+            // Deep midnight obsidian-violet background matching PrismUI dark identity (#08070C -> #0D0C14 -> #131020)
             let bgColors = [
-                CGColor(colorSpace: cs, components: [0.655, 0.345, 1.000, 1.0])!, // #A758FF top
-                CGColor(colorSpace: cs, components: [0.490, 0.184, 0.945, 1.0])!, // #7D2FF1 mid
-                CGColor(colorSpace: cs, components: [0.278, 0.086, 0.620, 1.0])!  // #47169E bottom
+                CGColor(colorSpace: cs, components: [0.075, 0.063, 0.125, 1.0])!, // #131020 top-right subtle lift
+                CGColor(colorSpace: cs, components: [0.051, 0.047, 0.078, 1.0])!, // #0D0C14 mid
+                CGColor(colorSpace: cs, components: [0.031, 0.027, 0.047, 1.0])!  // #08070C bottom-left deep obsidian
             ] as CFArray
-            let bgGrad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 0.48, 1.0])!
+            let bgGrad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 0.50, 1.0])!
             ctx.drawLinearGradient(
                 bgGrad,
-                start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
-                end: CGPoint(x: tileRect.midX, y: tileRect.minY),
+                start: CGPoint(x: tileRect.maxX, y: tileRect.maxY),
+                end: CGPoint(x: tileRect.minX, y: tileRect.minY),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
 
-            // Liquid Glass top specular dome light
-            let topHighlightCenter = CGPoint(x: tileRect.midX, y: tileRect.maxY + tileRect.height * 0.12)
-            let topGlowColors = [
-                CGColor(colorSpace: cs, components: [1.0, 0.96, 1.0, 0.34])!,
-                CGColor(colorSpace: cs, components: [0.92, 0.78, 1.0, 0.10])!,
-                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.0])!
+            // Delicate ambient periwinkle-violet mist behind the letter
+            let mistCenter = mapPoint(36.0, 26.0, in: tileRect)
+            let mistColors = [
+                CGColor(colorSpace: cs, components: [0.616, 0.561, 1.000, 0.13])!, // #9D8FFF soft mist
+                CGColor(colorSpace: cs, components: [0.520, 0.450, 0.960, 0.04])!,
+                CGColor(colorSpace: cs, components: [0.051, 0.047, 0.078, 0.00])!
             ] as CFArray
-            let topGlow = CGGradient(colorsSpace: cs, colors: topGlowColors, locations: [0.0, 0.52, 1.0])!
+            let mist = CGGradient(colorsSpace: cs, colors: mistColors, locations: [0.0, 0.52, 1.0])!
             ctx.drawRadialGradient(
-                topGlow,
-                startCenter: topHighlightCenter,
+                mist,
+                startCenter: mistCenter,
                 startRadius: 0,
-                endCenter: topHighlightCenter,
-                endRadius: tileRect.width * 0.78,
+                endCenter: mistCenter,
+                endRadius: tileRect.width * 0.62,
                 options: [.drawsAfterEndLocation]
             )
 
-            // Warm lilac ambient bloom behind the star
-            let bloomCenter = mapPoint(42.0, 23.0, in: tileRect)
-            let bloomColors = [
-                CGColor(colorSpace: cs, components: [0.94, 0.72, 1.0, 0.36])!,
-                CGColor(colorSpace: cs, components: [0.75, 0.38, 1.0, 0.0])!
-            ] as CFArray
-            let bloom = CGGradient(colorsSpace: cs, colors: bloomColors, locations: [0.0, 1.0])!
-            ctx.drawRadialGradient(
-                bloom,
-                startCenter: bloomCenter,
-                startRadius: 0,
-                endCenter: bloomCenter,
-                endRadius: tileRect.width * 0.45,
-                options: [.drawsAfterEndLocation]
-            )
-
-            // Centered sculpted "L" with subtle Tahoe glass drop shadow
+            // Centered sculpted "L" filled with soft periwinkle-lavender gradient (#ECE7FF -> #C9C1FA -> #9183FA)
             let lPath = makeLPath(in: tileRect)
             ctx.saveGState()
             ctx.setShadow(
-                offset: CGSize(width: 0, height: -tileRect.height * 0.022),
-                blur: tileRect.width * 0.045,
-                color: CGColor(colorSpace: cs, components: [0.16, 0.03, 0.36, 0.48])!
+                offset: CGSize(width: 0, height: -tileRect.height * 0.014),
+                blur: tileRect.width * 0.055,
+                color: CGColor(colorSpace: cs, components: [0.553, 0.498, 0.969, 0.30])!
             )
+            ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
             ctx.addPath(lPath)
-            ctx.setFillColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.98])!)
-            ctx.fillPath()
+            ctx.clip()
+            let letterCols = [
+                CGColor(colorSpace: cs, components: [0.925, 0.906, 1.000, 1.0])!, // #ECE7FF left
+                CGColor(colorSpace: cs, components: [0.788, 0.757, 0.980, 1.0])!, // #C9C1FA mid
+                CGColor(colorSpace: cs, components: [0.569, 0.514, 0.980, 1.0])!  // #9183FA right
+            ] as CFArray
+            let letterGrad = CGGradient(colorsSpace: cs, colors: letterCols, locations: [0.0, 0.52, 1.0])!
+            ctx.drawLinearGradient(
+                letterGrad,
+                start: mapPoint(16, 18, in: tileRect),
+                end: mapPoint(48, 48, in: tileRect),
+                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+            )
+            ctx.endTransparencyLayer()
             ctx.restoreGState()
 
-            // Crisp translucent glass star nested cleanly in the upper-right of the L
+            // Crisp luminous lavender-periwinkle star nested cleanly in the upper-right of the L
             let starPath = makeStarPath(cx: 41.5, cy: 23.0, r: 9.0, in: tileRect)
             ctx.saveGState()
             ctx.setShadow(
-                offset: CGSize(width: 0, height: -tileRect.height * 0.015),
-                blur: tileRect.width * 0.04,
-                color: CGColor(colorSpace: cs, components: [0.22, 0.04, 0.45, 0.38])!
+                offset: .zero,
+                blur: tileRect.width * 0.055,
+                color: CGColor(colorSpace: cs, components: [0.616, 0.561, 1.000, 0.55])!
             )
             ctx.addPath(starPath)
             ctx.clip()
             let starCols = [
-                CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 0.98])!,
-                CGColor(colorSpace: cs, components: [0.93, 0.82, 1.00, 0.92])!
+                CGColor(colorSpace: cs, components: [0.945, 0.929, 1.000, 1.0])!, // #F1EDFF
+                CGColor(colorSpace: cs, components: [0.635, 0.576, 1.000, 1.0])!  // #A293FF
             ] as CFArray
             let starGrad = CGGradient(colorsSpace: cs, colors: starCols, locations: [0.0, 1.0])!
             ctx.drawLinearGradient(
@@ -209,10 +206,10 @@ enum LenSMCIcon {
             )
             ctx.restoreGState()
 
-            // Liquid Glass inner edge rim highlight
+            // Subtle Tahoe glass edge rim
             ctx.addPath(bgPath)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.28])!)
-            ctx.setLineWidth(max(1.0, tileRect.width * (1.8 / 64.0)))
+            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [0.85, 0.82, 1.00, 0.16])!)
+            ctx.setLineWidth(max(1.0, tileRect.width * (1.5 / 64.0)))
             ctx.strokePath()
 
             ctx.restoreGState()
