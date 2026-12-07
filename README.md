@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Complete macOS driver (<code>LenSMC.kext</code>) &amp; modern companion app (<code>LenSMC.app</code>) for Lenovo laptops.</strong><br/>
-  Built upon <strong>YogaSMC</strong> · Accurate 65+ model detection · Modern obsidian Bento UI · 100% localized floating HUD · Actively maintained.
+  Built upon <strong>YogaSMC</strong> · Accurate 65+ model detection · Minimalist dark Bento UI · 100% localized floating HUD · Actively maintained.
 </p>
 
 <p align="center">
@@ -64,7 +64,7 @@
 2. **Accurate Lenovo Model Detection (65+ models)**  
    Shared Intel PCH PCI subsystem IDs (such as `IMEI 17aa:3805`) previously caused Intel laptops like the **Lenovo IdeaPad S540-14IWL (`81ND`)** to be misidentified as unrelated AMD models. LenSMC reads motherboard-level PCI fingerprints (`MCHC`, `IGPU`, `GFX0`, `LPCB`, `HDEF`) with strict Intel vs. AMD platform checks across **65+ IdeaPad, Yoga, ThinkPad, Legion, and LOQ** models.
 3. **Completely Redesigned Modern Dark UI**  
-   No generic left-sidebar utility window. LenSMC introduces a **floating pill top navigation bar**, a **dark obsidian Bento dashboard** (`#09090B` with brushed silver chrome accents), a compact **`L✦` menu bar popover**, and a custom sculpted **`L✦` icon**.
+   No generic left-sidebar utility window. LenSMC introduces a **floating pill top navigation bar**, a **minimalist dark Bento dashboard** (`#09090B` with brushed silver chrome accents), a compact **`L✦` menu bar popover**, and a custom sculpted **`L✦` icon**.
 4. **100% Localized Interface & Floating Hardware HUD (6 Languages)**  
    Supports **Czech (`CS`), English (`EN`), Slovak (`SK`), German (`DE`), Spanish (`ES`), and Italian (`IT`)** — including every on-screen HUD popup when pressing hardware Fn keys (**Keyboard Backlight**, **Fn+Q Thermal Profile**, **Fn Lock**, **Camera**, **Mic Mute**, **Touchpad**, **Airplane Mode**, **Yoga Mode**).
 5. **Actively Maintained & Kept Up to Date**  
@@ -128,7 +128,7 @@ cd LenSMC
 
 ## ✦ PrismUI — ConradZn Identity
 
-**LenSMC** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (obsidian Bento dashboards, monochrome obsidian & brushed silver chrome icons with the `✦` mark, floating pill navigation, and zero-dependency SwiftUI).
+**LenSMC** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (minimalist dark Bento dashboards, monochrome dark & brushed silver chrome icons with the `✦` mark, floating pill navigation, and zero-dependency SwiftUI).
 
 Part of the **PrismUI macOS Suite**:
 - **[Aera](https://github.com/ConradZn/Aera)** — Zero-delay double-tap-to-drag for macOS & OpenCore touchpads
