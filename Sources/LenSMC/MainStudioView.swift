@@ -126,14 +126,14 @@ struct MainStudioView: View {
                                 .lineLimit(1)
                         }
                         .fixedSize(horizontal: true, vertical: false)
-                        .foregroundColor(isSelected ? .white : PlomaPalette.textSecondary)
+                        .foregroundColor(isSelected ? PlomaPalette.obsidian : PlomaPalette.textSecondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
                         .background(
                             Capsule(style: .continuous)
                                 .fill(
                                     isSelected
-                                        ? AnyShapeStyle(LinearGradient(colors: [PlomaPalette.indigo, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing))
+                                        ? AnyShapeStyle(LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing))
                                         : AnyShapeStyle(Color.clear)
                                 )
                         )
@@ -787,13 +787,13 @@ struct MainStudioView: View {
                                 HStack(spacing: 8) {
                                     Text(lang.shortCode)
                                         .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                        .foregroundColor(selected ? .white : PlomaPalette.lilac)
+                                        .foregroundColor(selected ? PlomaPalette.obsidian : PlomaPalette.lilac)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
-                                        .background(selected ? Color.white.opacity(0.20) : PlomaPalette.violet.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
+                                        .background(selected ? Color.black.opacity(0.12) : PlomaPalette.violet.opacity(0.14), in: RoundedRectangle(cornerRadius: 6))
                                     Text(lang.displayName)
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(selected ? .white : PlomaPalette.textPrimary)
+                                        .foregroundColor(selected ? PlomaPalette.obsidian : PlomaPalette.textPrimary)
                                     Spacer()
                                 }
                                 .padding(.horizontal, 11)
@@ -802,7 +802,7 @@ struct MainStudioView: View {
                                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .fill(
                                             selected
-                                                ? AnyShapeStyle(LinearGradient(colors: [PlomaPalette.indigo, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing))
+                                                ? AnyShapeStyle(LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing))
                                                 : AnyShapeStyle(PlomaPalette.surface2)
                                         )
                                 )
@@ -905,11 +905,11 @@ struct MainStudioView: View {
                                 Text(t.downloadUpdateBtn)
                                     .font(.system(size: 11.5, weight: .semibold))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(PlomaPalette.obsidian)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
                             .background(
-                                LinearGradient(colors: [PlomaPalette.emerald, PlomaPalette.indigo], startPoint: .leading, endPoint: .trailing),
+                                LinearGradient(colors: [PlomaPalette.emerald, Color.white], startPoint: .leading, endPoint: .trailing),
                                 in: Capsule()
                             )
                         }
@@ -931,11 +931,11 @@ struct MainStudioView: View {
                             Text(t.checkForUpdatesBtn)
                                 .font(.system(size: 11.5, weight: .semibold))
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(PlomaPalette.obsidian)
                         .padding(.horizontal, 13)
                         .padding(.vertical, 7)
                         .background(
-                            LinearGradient(colors: [PlomaPalette.indigo, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
+                            LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
                             in: Capsule()
                         )
                     }
@@ -967,11 +967,11 @@ struct MainStudioView: View {
                                 Text(copiedReport ? t.copiedLabel : t.copyReport)
                                     .font(.system(size: 11.5, weight: .semibold))
                             }
-                            .foregroundColor(.white)
+                            .foregroundColor(PlomaPalette.obsidian)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .background(
-                                LinearGradient(colors: [PlomaPalette.indigo, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
+                                LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
                                 in: Capsule()
                             )
                         }
@@ -1100,10 +1100,10 @@ struct MainStudioView: View {
             VStack(spacing: 8) {
                 Image(systemName: icon)
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundColor(isSelected ? .white : PlomaPalette.textSecondary)
+                    .foregroundColor(isSelected ? PlomaPalette.obsidian : PlomaPalette.textSecondary)
                 Text(title)
                     .font(.system(size: 12.5, weight: .semibold))
-                    .foregroundColor(isSelected ? .white : PlomaPalette.textSecondary)
+                    .foregroundColor(isSelected ? PlomaPalette.obsidian : PlomaPalette.textSecondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
@@ -1111,7 +1111,7 @@ struct MainStudioView: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(
                         isSelected
-                            ? AnyShapeStyle(LinearGradient(colors: [PlomaPalette.indigo, PlomaPalette.violet], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            ? AnyShapeStyle(LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .topLeading, endPoint: .bottomTrailing))
                             : AnyShapeStyle(PlomaPalette.surface2)
                     )
             )

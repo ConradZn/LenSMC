@@ -221,11 +221,11 @@ struct MenuBarPopoverView: View {
                             Text(t.openStudio)
                                 .font(.system(size: 11.5, weight: .semibold))
                         }
-                        .foregroundColor(.white)
+                        .foregroundColor(PlomaPalette.obsidian)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7.5)
                         .background(
-                            LinearGradient(colors: [PlomaPalette.indigo, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
+                            LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
                             in: RoundedRectangle(cornerRadius: 10, style: .continuous)
                         )
                     }

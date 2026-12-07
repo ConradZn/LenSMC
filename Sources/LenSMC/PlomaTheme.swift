@@ -1,31 +1,32 @@
 import SwiftUI
 
-/// Ploma Studio Design System palette & reusable Bento / Pill controls for LenSMC.
+/// PrismUI monochrome obsidian + brushed silver palette & reusable Bento / Pill controls for LenSMC.
 enum PlomaPalette {
-    static let obsidian = Color(red: 0.0275, green: 0.0353, blue: 0.0510)   // #07090D
-    static let surface = Color(red: 0.0510, green: 0.0549, blue: 0.0745)    // #0D0E13
-    static let surface2 = Color(red: 0.0784, green: 0.0824, blue: 0.1098)   // #14151C
-    static let border = Color.white.opacity(0.085)
-    static let borderBright = Color.white.opacity(0.15)
+    static let obsidian = Color(red: 0.0353, green: 0.0353, blue: 0.0431)   // #09090B
+    static let surface = Color(red: 0.0706, green: 0.0706, blue: 0.0784)    // #121214
+    static let surface2 = Color(red: 0.0824, green: 0.0824, blue: 0.0902)   // #151517
+    static let border = Color.white.opacity(0.09)
+    static let borderBright = Color.white.opacity(0.16)
 
-    static let textPrimary = Color(red: 0.957, green: 0.957, blue: 0.961)   // #F4F4F5
-    static let textSecondary = Color(red: 0.588, green: 0.596, blue: 0.639) // #9698A3
-    static let textMuted = Color(red: 0.420, green: 0.431, blue: 0.482)
+    static let textPrimary = Color(red: 0.961, green: 0.961, blue: 0.961)   // #F5F5F5
+    static let textSecondary = Color(red: 0.639, green: 0.639, blue: 0.639) // #A3A3A3
+    static let textMuted = Color(red: 0.443, green: 0.443, blue: 0.478)     // #71717A
 
-    static let violet = Color(red: 0.706, green: 0.282, blue: 0.980)        // #B448FA
-    static let indigo = Color(red: 0.486, green: 0.361, blue: 1.000)        // #7C5CFF
-    static let lilac = Color(red: 0.863, green: 0.608, blue: 1.000)         // #DC9BFF
+    // Brushed Silver Chrome tokens (kept under legacy property names for source compatibility)
+    static let violet = Color(red: 0.831, green: 0.831, blue: 0.847)        // #D4D4D8 brushed silver
+    static let indigo = Color(red: 0.541, green: 0.541, blue: 0.584)        // #8A8A95 deep chrome
+    static let lilac = Color(red: 0.957, green: 0.957, blue: 0.961)         // #F4F4F5 specular platinum
     static let emerald = Color(red: 0.224, green: 0.851, blue: 0.541)       // #39D98A
     static let amber = Color(red: 0.980, green: 0.729, blue: 0.278)         // #FABA47
     static let rose = Color(red: 0.984, green: 0.400, blue: 0.545)          // #FB668B
     static let sky = Color(red: 0.345, green: 0.733, blue: 0.992)           // #58BBFD
 
     static var accentGradient: LinearGradient {
-        LinearGradient(colors: [indigo, violet, lilac], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [lilac, violet, indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     static var softGlowGradient: LinearGradient {
-        LinearGradient(colors: [indigo.opacity(0.24), violet.opacity(0.16)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [lilac.opacity(0.16), violet.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
@@ -103,7 +104,7 @@ struct PlomaPillToggle: View {
                     )
 
                 Circle()
-                    .fill(Color.white)
+                    .fill(isOn ? PlomaPalette.obsidian : Color.white)
                     .frame(width: 16, height: 16)
                     .shadow(color: Color.black.opacity(0.35), radius: 2, y: 1)
                     .padding(3)
@@ -146,7 +147,7 @@ struct PlomaSegmentedBar<Option: Hashable>: View {
                             .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
                             .lineLimit(1)
                     }
-                    .foregroundColor(isSelected ? .white : PlomaPalette.textSecondary)
+                    .foregroundColor(isSelected ? PlomaPalette.obsidian : PlomaPalette.textSecondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 7)
                     .padding(.horizontal, 8)
@@ -154,7 +155,7 @@ struct PlomaSegmentedBar<Option: Hashable>: View {
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .fill(
                                 isSelected
-                                    ? AnyShapeStyle(LinearGradient(colors: [PlomaPalette.indigo.opacity(0.92), tint.opacity(0.92)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                                    ? AnyShapeStyle(LinearGradient(colors: [Color.white, tint], startPoint: .topLeading, endPoint: .bottomTrailing))
                                     : AnyShapeStyle(Color.clear)
                             )
                     )

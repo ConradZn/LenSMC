@@ -14,7 +14,7 @@ struct LenOSDPayload: Equatable {
         icon: "sparkles",
         title: "LenSMC",
         subtitle: "",
-        accentColor: Color(red: 0.706, green: 0.282, blue: 0.980),
+        accentColor: Color(red: 0.831, green: 0.831, blue: 0.847),
         level: nil,
         maxLevel: nil,
         isActive: true
@@ -47,7 +47,7 @@ final class OSDManager {
         icon: String,
         title: String,
         subtitle: String,
-        accent: Color = Color(red: 0.706, green: 0.282, blue: 0.980),
+        accent: Color = Color(red: 0.831, green: 0.831, blue: 0.847),
         level: Int? = nil,
         maxLevel: Int? = nil,
         isActive: Bool = true
@@ -162,10 +162,10 @@ final class OSDManager {
 private struct LenOSDView: View {
     @ObservedObject var state: LenOSDState
 
-    private let obsidian = Color(red: 0.031, green: 0.039, blue: 0.058)
-    private let violet = Color(red: 0.706, green: 0.282, blue: 0.980)
-    private let indigo = Color(red: 0.486, green: 0.361, blue: 1.000)
-    private let lilac = Color(red: 0.863, green: 0.608, blue: 1.000)
+    private let obsidian = Color(red: 0.0353, green: 0.0353, blue: 0.0431)
+    private let violet = Color(red: 0.831, green: 0.831, blue: 0.847)
+    private let indigo = Color(red: 0.541, green: 0.541, blue: 0.584)
+    private let lilac = Color(red: 0.957, green: 0.957, blue: 0.961)
 
     private var payload: LenOSDPayload { state.payload }
 
