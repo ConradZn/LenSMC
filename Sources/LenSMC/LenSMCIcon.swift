@@ -2,8 +2,8 @@ import AppKit
 import SwiftUI
 import CoreGraphics
 
-/// Renders the PrismUI monochrome obsidian + brushed silver icon & menu bar glyph for LenSMC:
-/// - Sculpted curved "L" (centered) + luminous 4-point silver star on obsidian glass squircle.
+/// Renders the 3D macOS dark-graphite & machined-chrome Lightning-L icon for LenSMC:
+/// A sculpted 3D lightning bolt carved cleanly into the silhouette of an "L" (Reference 1 Framer-style 3D chrome).
 enum LenSMCIcon {
     private static func mapPoint(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {
         let sx = rect.width / 64.0
@@ -11,77 +11,77 @@ enum LenSMCIcon {
         return CGPoint(x: rect.minX + x * sx, y: rect.minY + (64.0 - y) * sy)
     }
 
-    /// Sculpted architectural "L" monogram — optically centered inside the 64x64 grid.
-    static func makeLPath(in rect: CGRect) -> CGPath {
+    /// Rounded polygon helper for machined 3D chrome facets with crisp subtle corner radii.
+    private static func roundedPolyPath(_ pts: [(CGFloat, CGFloat)], radius: CGFloat, in rect: CGRect) -> CGPath {
+        let mapped = pts.map { mapPoint($0.0, $0.1, in: rect) }
+        let r = radius * (rect.width / 64.0)
         let p = CGMutablePath()
-        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
-
-        // Stem x: 18.0..25.0 (width 7.0), Foot y: 42.5..49.5 (height 7.0), total bounds x:18..47, y:14.5..49.5
-        p.move(to: pt(18.0, 18.0))
-        p.addCurve(to: pt(21.5, 14.5), control1: pt(18.0, 15.9), control2: pt(19.5, 14.5))
-        p.addCurve(to: pt(25.0, 18.0), control1: pt(23.5, 14.5), control2: pt(25.0, 15.9))
-
-        p.addLine(to: pt(25.0, 36.4))
-        p.addCurve(to: pt(31.1, 42.5), control1: pt(25.0, 40.4), control2: pt(27.1, 42.5))
-
-        p.addLine(to: pt(43.5, 42.5))
-        p.addCurve(to: pt(47.0, 46.0), control1: pt(45.6, 42.5), control2: pt(47.0, 44.0))
-        p.addCurve(to: pt(43.5, 49.5), control1: pt(47.0, 48.0), control2: pt(45.6, 49.5))
-
-        p.addLine(to: pt(30.2, 49.5))
-        p.addCurve(to: pt(18.0, 37.3), control1: pt(22.2, 49.5), control2: pt(18.0, 45.3))
-
-        p.addLine(to: pt(18.0, 18.0))
-        p.closeSubpath()
-
-        return p
-    }
-
-    static func makeStarPath(cx: CGFloat, cy: CGFloat, r: CGFloat, in rect: CGRect) -> CGPath {
-        let p = CGMutablePath()
-        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
-        let k = r * 0.255
-
-        p.move(to: pt(cx, cy - r))
-        p.addCurve(to: pt(cx + r, cy), control1: pt(cx, cy - k), control2: pt(cx + k, cy))
-        p.addCurve(to: pt(cx, cy + r), control1: pt(cx + k, cy), control2: pt(cx, cy + k))
-        p.addCurve(to: pt(cx - r, cy), control1: pt(cx, cy + k), control2: pt(cx - k, cy))
-        p.addCurve(to: pt(cx, cy - r), control1: pt(cx - k, cy), control2: pt(cx, cy - k))
+        let n = mapped.count
+        guard n >= 3 else { return p }
+        for i in 0..<n {
+            let prev = mapped[(i - 1 + n) % n]
+            let curr = mapped[i]
+            let next = mapped[(i + 1) % n]
+            let v1 = CGPoint(x: prev.x - curr.x, y: prev.y - curr.y)
+            let v2 = CGPoint(x: next.x - curr.x, y: next.y - curr.y)
+            let len1 = hypot(v1.x, v1.y)
+            let len2 = hypot(v2.x, v2.y)
+            let cr = min(r, len1 * 0.35, len2 * 0.35)
+            let start = CGPoint(x: curr.x + v1.x / len1 * cr, y: curr.y + v1.y / len1 * cr)
+            let end = CGPoint(x: curr.x + v2.x / len2 * cr, y: curr.y + v2.y / len2 * cr)
+            if i == 0 {
+                p.move(to: start)
+            } else {
+                p.addLine(to: start)
+            }
+            p.addQuadCurve(to: end, control: curr)
+        }
         p.closeSubpath()
         return p
     }
 
-    /// Menu bar icon: centered sculpted "L" + brushed silver star when driver is active.
+    /// Upper shard of the Lightning-L: vertical-leaning lightning blade forming the stem of "L".
+    private static func makeUpperShard(in rect: CGRect) -> CGPath {
+        // Bold vertical-left L stem with sharp top-right lightning slant & inner lightning notch cut
+        return roundedPolyPath([
+            (22.5, 13.0), // top-left crisp corner
+            (36.0, 13.0), // top-right lightning crown
+            (29.8, 30.2), // lightning inner bend
+            (37.5, 30.2), // lightning mid-tooth right
+            (27.2, 41.2), // sharp diagonal bolt cut separating upper stem & lower foot
+            (18.5, 41.2)  // outer left L stem base
+        ], radius: 1.5, in: rect)
+    }
+
+    /// Lower shard of the Lightning-L: sculpted lightning-cut foot forming the horizontal bar of "L".
+    private static func makeLowerShard(in rect: CGRect) -> CGPath {
+        // Forms the clean horizontal base of "L" with matching diagonal lightning cut & pointed energy tail
+        return roundedPolyPath([
+            (29.8, 42.8), // upper-left meeting the diagonal lightning seam
+            (46.8, 42.8), // bold right foot of L (top edge)
+            (41.2, 51.0), // sharp tapered lightning-blade right tip
+            (18.5, 51.0), // solid bottom-left corner of L
+            (18.5, 43.2)  // meets stem base cleanly
+        ], radius: 1.5, in: rect)
+    }
+
+    /// Menu bar icon: crisp Lightning-L silhouette.
     static func menuBarImage(showStar: Bool, isWarning: Bool) -> NSImage {
         let size = NSSize(width: 20, height: 18)
         let img = NSImage(size: size, flipped: false) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            let cs = CGColorSpace(name: CGColorSpace.sRGB)!
             ctx.setAllowsAntialiasing(true)
             ctx.setShouldAntialias(true)
 
-            let gridRect = CGRect(x: -1.8, y: -2.6, width: 23.8, height: 23.8)
-            let lPath = makeLPath(in: gridRect)
+            let gridRect = CGRect(x: -1.4, y: -2.4, width: 22.8, height: 22.8)
             ctx.saveGState()
-            ctx.addPath(lPath)
+            ctx.addPath(makeUpperShard(in: gridRect))
+            ctx.addPath(makeLowerShard(in: gridRect))
             ctx.setFillColor(NSColor.labelColor.cgColor)
             ctx.fillPath()
             ctx.restoreGState()
 
-            if showStar {
-                let starPath = makeStarPath(cx: 42.0, cy: 23.5, r: 9.2, in: gridRect)
-                ctx.saveGState()
-                ctx.addPath(starPath)
-                ctx.clip()
-                let cols = [
-                    CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 1.0])!,
-                    CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 1.0])!,
-                    CGColor(colorSpace: cs, components: [0.541, 0.541, 0.584, 1.0])!
-                ] as CFArray
-                let grad = CGGradient(colorsSpace: cs, colors: cols, locations: [0.0, 0.5, 1.0])!
-                ctx.drawLinearGradient(grad, start: mapPoint(32, 14, in: gridRect), end: mapPoint(51, 33, in: gridRect), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-                ctx.restoreGState()
-            } else if isWarning {
+            if isWarning && !showStar {
                 let dotRect = CGRect(x: rect.maxX - 5.2, y: 1.5, width: 4.2, height: 4.2)
                 ctx.addEllipse(in: dotRect)
                 ctx.setFillColor(NSColor.systemOrange.cgColor)
@@ -89,12 +89,61 @@ enum LenSMCIcon {
             }
             return true
         }
-        img.isTemplate = (!showStar && !isWarning)
+        img.isTemplate = !isWarning
         return img
     }
 
-    /// Full-color PrismUI obsidian squircle icon with brushed silver sculpted "L" + star.
-    /// Pass `padded: true` for `.icns` app icons (exact Apple 824/1024 HIG squircle size + drop shadow).
+    /// Renders a single machined 3D chrome shard (Reference 1 Framer-style metallic bevel + extrusion + shadow).
+    private static func draw3DChromeShard(_ path: CGPath, in ctx: CGContext, tileRect: CGRect, cs: CGColorSpace, gradStart: CGPoint, gradEnd: CGPoint, brightTop: Bool) {
+        let s = tileRect.width / 64.0
+
+        // 1. Soft dark ambient drop shadow on the graphite surface
+        ctx.saveGState()
+        ctx.setShadow(
+            offset: CGSize(width: 0.6 * s, height: -3.2 * s),
+            blur: 5.5 * s,
+            color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.72])!
+        )
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.08, 0.08, 0.09, 1.0])!)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        // 2. Crisp 3D metallic underside extrusion (1.4px down-right bevel thickness)
+        ctx.saveGState()
+        ctx.translateBy(x: 0.45 * s, y: -1.35 * s)
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.28, 0.28, 0.31, 1.0])!)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        // 3. Main brushed aluminum / liquid chrome metallic face
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        let cols: [CGColor] = brightTop ? [
+            CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // specular white highlight
+            CGColor(colorSpace: cs, components: [0.910, 0.914, 0.929, 1.0])!, // satin aluminum
+            CGColor(colorSpace: cs, components: [0.690, 0.694, 0.725, 1.0])!, // brushed silver mid
+            CGColor(colorSpace: cs, components: [0.460, 0.465, 0.502, 1.0])!  // deep titanium shadow
+        ] : [
+            CGColor(colorSpace: cs, components: [0.960, 0.965, 0.980, 1.0])!,
+            CGColor(colorSpace: cs, components: [0.800, 0.805, 0.835, 1.0])!,
+            CGColor(colorSpace: cs, components: [0.580, 0.586, 0.625, 1.0])!,
+            CGColor(colorSpace: cs, components: [0.380, 0.388, 0.425, 1.0])!
+        ]
+        let grad = CGGradient(colorsSpace: cs, colors: cols as CFArray, locations: [0.0, 0.34, 0.72, 1.0])!
+        ctx.drawLinearGradient(grad, start: gradStart, end: gradEnd, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+
+        // 4. Machined specular inner top-edge bevel highlight
+        ctx.addPath(path)
+        ctx.setLineWidth(1.4 * s)
+        ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.55])!)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    /// Full-color 3D macOS dark-graphite squircle with machined 3D chrome Lightning-L icon.
     static func fullColorNSImage(size: CGFloat, padded: Bool = false) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
@@ -108,16 +157,15 @@ enum LenSMCIcon {
             let cornerR = tileRect.width * 0.225
             let bgPath = CGPath(roundedRect: tileRect, cornerWidth: cornerR, cornerHeight: cornerR, transform: nil)
 
-            // Soft macOS elevation shadow around the squircle when padded for .icns
             if padded {
                 ctx.saveGState()
                 ctx.setShadow(
-                    offset: CGSize(width: 0, height: -rect.width * 0.018),
-                    blur: rect.width * 0.036,
-                    color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.62])!
+                    offset: CGSize(width: 0, height: -rect.width * 0.020),
+                    blur: rect.width * 0.038,
+                    color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.58])!
                 )
                 ctx.addPath(bgPath)
-                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 1.0])!)
+                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.11, 0.11, 0.12, 1.0])!)
                 ctx.fillPath()
                 ctx.restoreGState()
             }
@@ -126,91 +174,72 @@ enum LenSMCIcon {
             ctx.addPath(bgPath)
             ctx.clip()
 
-            // Applio monochrome obsidian background (#09090B -> #111114 -> #1A1A1F)
-            let bgColors = [
-                CGColor(colorSpace: cs, components: [0.102, 0.102, 0.122, 1.0])!, // #1A1A1F top-right subtle lift
-                CGColor(colorSpace: cs, components: [0.067, 0.067, 0.078, 1.0])!, // #111114 mid
-                CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 1.0])!  // #09090B bottom-left deep obsidian
+            // Authentic macOS Dark Mode icon graphite grey (#2E2E31 -> #202022 -> #141416)
+            let bgCols = [
+                CGColor(colorSpace: cs, components: [0.180, 0.180, 0.192, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.125, 0.125, 0.133, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.078, 0.078, 0.086, 1.0])!
             ] as CFArray
-            let bgGrad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 0.50, 1.0])!
+            let bgGrad = CGGradient(colorsSpace: cs, colors: bgCols, locations: [0.0, 0.52, 1.0])!
             ctx.drawLinearGradient(
                 bgGrad,
-                start: CGPoint(x: tileRect.maxX, y: tileRect.maxY),
-                end: CGPoint(x: tileRect.minX, y: tileRect.minY),
+                start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
+                end: CGPoint(x: tileRect.midX, y: tileRect.minY),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
 
-            // Delicate ambient cool-silver sheen behind the letter
-            let mistCenter = mapPoint(36.0, 26.0, in: tileRect)
-            let mistColors = [
-                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.11])!,
-                CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 0.04])!,
-                CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 0.00])!
+            // Soft overhead satin diffuse sheen
+            let sheenCenter = CGPoint(x: tileRect.midX, y: tileRect.maxY - tileRect.height * 0.12)
+            let sheenCols = [
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.08])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.02])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.00])!
             ] as CFArray
-            let mist = CGGradient(colorsSpace: cs, colors: mistColors, locations: [0.0, 0.52, 1.0])!
+            let sheen = CGGradient(colorsSpace: cs, colors: sheenCols, locations: [0.0, 0.45, 1.0])!
             ctx.drawRadialGradient(
-                mist,
-                startCenter: mistCenter,
-                startRadius: 0,
-                endCenter: mistCenter,
-                endRadius: tileRect.width * 0.62,
+                sheen,
+                startCenter: sheenCenter, startRadius: 0,
+                endCenter: sheenCenter, endRadius: tileRect.width * 0.65,
                 options: [.drawsAfterEndLocation]
             )
 
-            // Centered sculpted "L" filled with brushed silver chrome gradient (#FFFFFF -> #D4D4D8 -> #8A8A95)
-            let lPath = makeLPath(in: tileRect)
-            ctx.saveGState()
-            ctx.setShadow(
-                offset: CGSize(width: 0, height: -tileRect.height * 0.014),
-                blur: tileRect.width * 0.055,
-                color: CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.22])!
+            // Render lower shard first, then upper lightning stem shard (clean 3D depth separation)
+            draw3DChromeShard(
+                makeLowerShard(in: tileRect),
+                in: ctx, tileRect: tileRect, cs: cs,
+                gradStart: mapPoint(44, 41, in: tileRect),
+                gradEnd: mapPoint(18, 52, in: tileRect),
+                brightTop: false
             )
+            draw3DChromeShard(
+                makeUpperShard(in: tileRect),
+                in: ctx, tileRect: tileRect, cs: cs,
+                gradStart: mapPoint(36, 13, in: tileRect),
+                gradEnd: mapPoint(18, 41, in: tileRect),
+                brightTop: true
+            )
+
+            // Subtle top-lit macOS glass squircle bevel rim
+            let rimW = max(1.0, tileRect.width * (1.25 / 64.0))
             ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
-            ctx.addPath(lPath)
-            ctx.clip()
-            let letterCols = [
-                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // #FFFFFF highlight
-                CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 1.0])!, // #D4D4D8 brushed silver
-                CGColor(colorSpace: cs, components: [0.541, 0.541, 0.584, 1.0])!  // #8A8A95 deep chrome
+            ctx.addPath(bgPath)
+            ctx.setLineWidth(rimW * 2.0)
+            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
+            ctx.strokePath()
+            ctx.setBlendMode(.sourceIn)
+            let rimCols = [
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.24])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.07])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.04])!
             ] as CFArray
-            let letterGrad = CGGradient(colorsSpace: cs, colors: letterCols, locations: [0.0, 0.52, 1.0])!
+            let rimGrad = CGGradient(colorsSpace: cs, colors: rimCols, locations: [0.0, 0.45, 1.0])!
             ctx.drawLinearGradient(
-                letterGrad,
-                start: mapPoint(16, 18, in: tileRect),
-                end: mapPoint(48, 48, in: tileRect),
+                rimGrad,
+                start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
+                end: CGPoint(x: tileRect.midX, y: tileRect.minY),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
             ctx.endTransparencyLayer()
-            ctx.restoreGState()
-
-            // Crisp luminous platinum silver star nested cleanly in the upper-right of the L
-            let starPath = makeStarPath(cx: 41.5, cy: 23.0, r: 9.0, in: tileRect)
-            ctx.saveGState()
-            ctx.setShadow(
-                offset: .zero,
-                blur: tileRect.width * 0.055,
-                color: CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.48])!
-            )
-            ctx.addPath(starPath)
-            ctx.clip()
-            let starCols = [
-                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // #FFFFFF
-                CGColor(colorSpace: cs, components: [0.631, 0.631, 0.667, 1.0])!  // #A1A1AA
-            ] as CFArray
-            let starGrad = CGGradient(colorsSpace: cs, colors: starCols, locations: [0.0, 1.0])!
-            ctx.drawLinearGradient(
-                starGrad,
-                start: mapPoint(34, 14, in: tileRect),
-                end: mapPoint(50, 32, in: tileRect),
-                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
-            )
-            ctx.restoreGState()
-
-            // Subtle obsidian glass edge rim
-            ctx.addPath(bgPath)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 0.16])!)
-            ctx.setLineWidth(max(1.0, tileRect.width * (1.5 / 64.0)))
-            ctx.strokePath()
 
             ctx.restoreGState()
             return true
