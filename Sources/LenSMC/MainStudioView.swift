@@ -32,8 +32,13 @@ enum LenStudioTab: String, CaseIterable, Identifiable {
 /// Intentionally distinct from legacy left-sidebar layouts.
 struct MainStudioView: View {
     @ObservedObject var bridge: LenovoHardwareBridge
-    @State private var selectedTab: LenStudioTab = .dashboard
+    @State private var selectedTab: LenStudioTab
     @State private var copiedReport = false
+
+    init(bridge: LenovoHardwareBridge, initialTab: LenStudioTab = .dashboard) {
+        self.bridge = bridge
+        _selectedTab = State(initialValue: initialTab)
+    }
 
     private var t: LenL10n { bridge.l10n }
 
