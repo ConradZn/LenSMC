@@ -21,7 +21,7 @@ if [[ ! -f "$BIN_PATH" ]]; then
     exit 1
 fi
 
-echo "==> Generating L✦ AppIcon.icns..."
+echo "==> Rendering AppIcon.icns..."
 mkdir -p "$ASSETS_DIR"
 "$BIN_PATH" --render-icons "$ASSETS_DIR"
 iconutil -c icns "$ASSETS_DIR/AppIcon.iconset" -o "$ASSETS_DIR/AppIcon.icns"
