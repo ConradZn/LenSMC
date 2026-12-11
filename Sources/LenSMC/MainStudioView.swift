@@ -44,25 +44,9 @@ struct MainStudioView: View {
 
     var body: some View {
         ZStack {
-            // Ploma Studio Obsidian Canvas + Ambient Violet/Indigo Radial Glows
-            PlomaPalette.obsidian
+            // PrismUI V3 Obsidian Canvas + subtle spectral background wash only
+            PrismV3Background(cornerRadius: 0, showBorder: false)
                 .ignoresSafeArea()
-
-            RadialGradient(
-                colors: [PlomaPalette.violet.opacity(0.16), PlomaPalette.indigo.opacity(0.05), Color.clear],
-                center: .topTrailing,
-                startRadius: 20,
-                endRadius: 460
-            )
-            .ignoresSafeArea()
-
-            RadialGradient(
-                colors: [PlomaPalette.indigo.opacity(0.11), Color.clear],
-                center: .bottomLeading,
-                startRadius: 10,
-                endRadius: 360
-            )
-            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 topNavigationBar

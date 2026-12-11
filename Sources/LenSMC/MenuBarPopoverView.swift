@@ -10,29 +10,8 @@ struct MenuBarPopoverView: View {
 
     var body: some View {
         ZStack {
-            // Subtle obsidian + violet corner ambient glow
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(PlomaPalette.obsidian.opacity(0.94))
-                .overlay(
-                    RadialGradient(
-                        colors: [PlomaPalette.violet.opacity(0.20), Color.clear],
-                        center: .topTrailing,
-                        startRadius: 8,
-                        endRadius: 210
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .strokeBorder(
-                            LinearGradient(
-                                colors: [PlomaPalette.violet.opacity(0.40), Color.white.opacity(0.10)],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
-                )
+            // PrismUI V3 obsidian shell with subtle spectral wash in the background only
+            PrismV3Background(cornerRadius: 20, showBorder: true)
 
             VStack(spacing: 12) {
                 // Header: L✦ Icon + LenSMC + Exact Model + Driver Status

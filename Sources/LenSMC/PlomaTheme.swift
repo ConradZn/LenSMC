@@ -1,21 +1,26 @@
 import SwiftUI
 
-/// PrismUI monochrome obsidian + brushed silver palette & reusable Bento / Pill controls for LenSMC.
+/// PrismUI V3 midnight obsidian + subtle spectral background wash & monochrome controls for LenSMC.
 enum PlomaPalette {
-    static let obsidian = Color(red: 0.0353, green: 0.0353, blue: 0.0431)   // #09090B
-    static let surface = Color(red: 0.0706, green: 0.0706, blue: 0.0784)    // #121214
-    static let surface2 = Color(red: 0.0824, green: 0.0824, blue: 0.0902)   // #151517
-    static let border = Color.white.opacity(0.09)
-    static let borderBright = Color.white.opacity(0.16)
+    static let obsidian = Color(red: 0.0314, green: 0.0353, blue: 0.0471)   // #08090C
+    static let surface = Color(red: 0.0588, green: 0.0667, blue: 0.0863)    // #0F1116
+    static let surface2 = Color(red: 0.0784, green: 0.0902, blue: 0.1176)   // #14171E
+    static let border = Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.09)
+    static let borderBright = Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.17)
 
-    static let textPrimary = Color(red: 0.961, green: 0.961, blue: 0.961)   // #F5F5F5
-    static let textSecondary = Color(red: 0.639, green: 0.639, blue: 0.639) // #A3A3A3
-    static let textMuted = Color(red: 0.443, green: 0.443, blue: 0.478)     // #71717A
+    static let textPrimary = Color(red: 0.961, green: 0.969, blue: 0.988)   // #F5F7FC
+    static let textSecondary = Color(red: 0.612, green: 0.651, blue: 0.729) // #9CA6BA
+    static let textMuted = Color(red: 0.424, green: 0.463, blue: 0.545)     // #6C768B
 
-    // Brushed Silver Chrome tokens (kept under legacy property names for source compatibility)
-    static let violet = Color(red: 0.831, green: 0.831, blue: 0.847)        // #D4D4D8 brushed silver
-    static let indigo = Color(red: 0.541, green: 0.541, blue: 0.584)        // #8A8A95 deep chrome
-    static let lilac = Color(red: 0.957, green: 0.957, blue: 0.961)         // #F4F4F5 specular platinum
+    // PrismUI V3 wallpaper background-only tints (cool ice-blue, misty sky, warm amber/copper — zero purple)
+    static let prismCyan = Color(red: 0.294, green: 0.659, blue: 1.000)     // #4BA8FF
+    static let prismMist = Color(red: 0.860, green: 0.915, blue: 0.985)     // #DBE9FB
+    static let prismPeach = Color(red: 0.941, green: 0.573, blue: 0.243)    // #F0923E
+
+    // Brushed Silver Chrome tokens (kept monochrome on foreground controls)
+    static let violet = Color(red: 0.831, green: 0.839, blue: 0.867)        // #D4D6DD brushed silver
+    static let indigo = Color(red: 0.541, green: 0.557, blue: 0.616)        // #8A8E9D deep chrome
+    static let lilac = Color(red: 0.957, green: 0.965, blue: 0.980)         // #F4F6FA specular platinum
     static let emerald = Color(red: 0.224, green: 0.851, blue: 0.541)       // #39D98A
     static let amber = Color(red: 0.980, green: 0.729, blue: 0.278)         // #FABA47
     static let rose = Color(red: 0.984, green: 0.400, blue: 0.545)          // #FB668B
@@ -26,7 +31,58 @@ enum PlomaPalette {
     }
 
     static var softGlowGradient: LinearGradient {
-        LinearGradient(colors: [lilac.opacity(0.16), violet.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [lilac.opacity(0.14), violet.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
+/// Shared PrismUI V3 atmospheric background: deep obsidian with subtle ice-blue & warm-amber bottom wash strictly in the background.
+struct PrismV3Background: View {
+    var cornerRadius: CGFloat = 20
+    var showBorder: Bool = true
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        ZStack {
+            shape.fill(PlomaPalette.obsidian.opacity(cornerRadius > 0 ? 0.97 : 1.0))
+
+            RadialGradient(
+                colors: [PlomaPalette.prismCyan.opacity(0.095), Color.clear],
+                center: .bottomLeading,
+                startRadius: 8,
+                endRadius: cornerRadius > 0 ? 240 : 520
+            )
+            .clipShape(shape)
+
+            RadialGradient(
+                colors: [PlomaPalette.prismMist.opacity(0.045), Color.clear],
+                center: .bottom,
+                startRadius: 6,
+                endRadius: cornerRadius > 0 ? 190 : 380
+            )
+            .clipShape(shape)
+
+            RadialGradient(
+                colors: [PlomaPalette.prismPeach.opacity(0.095), Color.clear],
+                center: .bottomTrailing,
+                startRadius: 8,
+                endRadius: cornerRadius > 0 ? 240 : 520
+            )
+            .clipShape(shape)
+
+            if showBorder && cornerRadius > 0 {
+                shape.strokeBorder(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.18),
+                            Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.06)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1
+                )
+            }
+        }
     }
 }
 
