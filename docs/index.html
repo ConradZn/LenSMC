@@ -560,8 +560,45 @@
     .studio-card:hover .studio-arrow { transform: translate(2px, -2px); opacity: 1; }
     .studio-card p { font-size: 14px; line-height: 1.5; max-width: 400px; opacity: 0.78; }
 
+    .lang-section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 24px 86px;
+      text-align: center;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 28px 18px;
+      margin-top: 44px;
+    }
+    .lang-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-flag {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 19, 24, 0.08);
+      box-shadow: 0 6px 18px rgba(17, 19, 24, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .lang-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
     @media (max-width: 880px) {
       .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lang-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .faq-section { grid-template-columns: 1fr; gap: 20px; }
       .studio-card:nth-child(n) { grid-column: span 12; }
       .nav-pill { display: none; }
@@ -633,7 +670,7 @@
             <a href="https://github.com/ConradZn/LenSMC/releases" target="_blank" rel="noopener" data-i18n="metaRel">Releases</a>
           </div>
           <div class="meta-row">
-            <span data-i18n="metaExtra">65+ Lenovo models · YogaSMC fork · MIT / GPL-2.0</span>
+            <span data-i18n="metaExtra">65+ Lenovo models · 16 languages · MIT / GPL-2.0</span>
           </div>
         </div>
       </div>
@@ -675,7 +712,7 @@
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="6" y="9" width="32" height="26" rx="7" stroke="#111" stroke-width="2.1"/><rect x="12" y="15" width="7" height="7" rx="2" stroke="var(--accent)" stroke-width="2"/><rect x="25" y="15" width="7" height="7" rx="2" stroke="#111" stroke-width="2"/><rect x="12" y="25" width="7" height="4" rx="1.5" stroke="#111" stroke-width="2"/><rect x="25" y="25" width="7" height="4" rx="1.5" stroke="var(--accent)" stroke-width="2"/></svg>
         <div class="feat-title" data-i18n="f_5">Localized Fn HUD</div>
-        <span class="accent-pill" data-i18n="ftag_5">6 langs</span>
+        <span class="accent-pill" data-i18n="ftag_5">16 langs</span>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="7" y="27" width="30" height="8" rx="4" stroke="#111" stroke-width="2.1"/><rect x="13" y="12" width="18" height="10" rx="3" stroke="var(--accent)" stroke-width="2.1"/><path d="M22 22v5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
@@ -727,6 +764,28 @@
         </div>
       </div>
       <a class="faq-contact" href="https://github.com/ConradZn/LenSMC/issues" target="_blank" rel="noopener" data-i18n="faqLink">Issues on GitHub →</a>
+    </div>
+  </section>
+
+  <section class="lang-section" id="languages">
+    <h2 class="section-heading" style="margin-bottom:0;" data-i18n="langHeading">Supported Languages</h2>
+    <div class="lang-grid">
+      <div class="lang-item"><span class="lang-flag">🇺🇸</span><span class="lang-name">English</span></div>
+      <div class="lang-item"><span class="lang-flag">🇨🇿</span><span class="lang-name">Čeština</span></div>
+      <div class="lang-item"><span class="lang-flag">🇸🇰</span><span class="lang-name">Slovenčina</span></div>
+      <div class="lang-item"><span class="lang-flag">🇩🇪</span><span class="lang-name">Deutsch</span></div>
+      <div class="lang-item"><span class="lang-flag">🇫🇷</span><span class="lang-name">Français</span></div>
+      <div class="lang-item"><span class="lang-flag">🇪🇸</span><span class="lang-name">Español</span></div>
+      <div class="lang-item"><span class="lang-flag">🇮🇹</span><span class="lang-name">Italiano</span></div>
+      <div class="lang-item"><span class="lang-flag">🇵🇱</span><span class="lang-name">Polski</span></div>
+      <div class="lang-item"><span class="lang-flag">🇧🇷</span><span class="lang-name">Português</span></div>
+      <div class="lang-item"><span class="lang-flag">🇳🇱</span><span class="lang-name">Nederlands</span></div>
+      <div class="lang-item"><span class="lang-flag">🇸🇪</span><span class="lang-name">Svenska</span></div>
+      <div class="lang-item"><span class="lang-flag">🇹🇷</span><span class="lang-name">Türkçe</span></div>
+      <div class="lang-item"><span class="lang-flag">🇺🇦</span><span class="lang-name">Українська</span></div>
+      <div class="lang-item"><span class="lang-flag">🇯🇵</span><span class="lang-name">日本語</span></div>
+      <div class="lang-item"><span class="lang-flag">🇰🇷</span><span class="lang-name">한국어</span></div>
+      <div class="lang-item"><span class="lang-flag">🇨🇳</span><span class="lang-name">中文</span></div>
     </div>
   </section>
 
@@ -835,11 +894,11 @@
 
   <script>
     const shots = {"dashboard": "./screenshots/dashboard.png?v=3d5", "power": "./screenshots/power.png?v=3d5", "controls": "./screenshots/controls.png?v=3d5", "menubar": "./screenshots/menubar.png?v=3d5"};
-    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "Kext + Companion App", "h1_1": "Lenovo hardware,", "h1_2": "controlled", "h1_3": "on macOS.", "heroSub": "Updated Lenovo SMC kext and native companion app.", "story1": "Lenovo laptops on macOS deserved proper model detection and simple controls.", "story2": "Thermals, 60% battery cap, Fn+Q, and clean HUDs in one place.", "ctaDownload": "Download LenSMC", "ctaGithub": "GitHub", "metaReq": "macOS 13+ · OpenCore", "metaVer": "v1.0.0", "metaAlt": "LenSMC.kext", "metaRel": "Releases", "metaExtra": "65+ Lenovo models · YogaSMC fork · MIT / GPL-2.0", "featHeading": "What's inside", "faqLink": "Issues on GitHub →", "dlHeading": "Get LenSMC for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dashboard": "Dashboard", "tab_power": "Power", "tab_controls": "Controls", "tab_menubar": "Menu Bar", "f_1": "65+ Lenovo models", "f_2": "60% battery<br/>conservation", "f_3": "DYTC modes<br/>(Fn+Q)", "ftag_3": "v4 / v5", "f_4": "Keyboard backlight<br/>&amp; Fn Lock", "f_5": "Localized Fn HUD", "ftag_5": "6 langs", "f_6": "Menu bar stats", "f_7": "Drop-in over<br/>YogaSMC", "ftag_7": "GPL-2.0", "f_8": "SwiftUI + C++ kext", "q_1": "Which Lenovo laptops work?", "a_1": "IdeaPad, Yoga, and ThinkPad models with IdeaVPC, ThinkVPC, DYTC v4/v5, WMI, and HIDD.", "q_2": "How do I install LenSMC.kext?", "a_2": "Drop LenSMC.kext into EFI/OC/Kexts (remove old YogaSMC.kext) and load it after Lilu and VirtualSMC in config.plist.", "q_3": "Does the app work with YogaSMC.kext?", "a_3": "Yes, LenSMC.app talks to both LenSMC.kext and older YogaSMC.kext.", "q_4": "Can it cap charging at 60%?", "a_4": "Yes. Toggle Conservation Mode, Rapid Charge, Always-On USB, and Fn+Q profiles right from the app or Menu Bar.", "studio_Moshi": "Floating app launcher for macOS. Fast, light, no clutter.", "studio_Glyph": "Swap app, folder, and system SSV icons in a few clicks.", "studio_Aera": "0 ms trackpad drag release on macOS and OpenCore.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "Kext + Ovládací appka", "h1_1": "Lenovo hardware,", "h1_2": "pod kontrolou", "h1_3": "v macOS.", "heroSub": "Novější Lenovo SMC kext a nativní ovládací aplikace.", "story1": "Notebooky Lenovo na macOS chtěly přesnou detekci a jednoduché ovládání.", "story2": "Teploty, 60% limit baterie, Fn+Q a přehledný HUD na jednom místě.", "ctaDownload": "Stáhnout LenSMC", "ctaGithub": "GitHub", "metaReq": "macOS 13+ · OpenCore", "metaVer": "v1.0.0", "metaAlt": "LenSMC.kext", "metaRel": "Verze", "metaExtra": "65+ modelů Lenovo · na bázi YogaSMC · MIT / GPL-2.0", "featHeading": "Co umí", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout LenSMC pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dashboard": "Přehled", "tab_power": "Napájení", "tab_controls": "Ovládání", "tab_menubar": "Menu Bar", "f_1": "Detekce 65+ modelů", "f_2": "Ochrana baterie<br/>(~60 %)", "f_3": "DYTC profily<br/>(Fn+Q)", "ftag_3": "v4 / v5", "f_4": "Podsvícení<br/>a Fn Lock", "f_5": "Český Fn HUD", "ftag_5": "6 jazyků", "f_6": "Živý Menu Bar", "f_7": "Náhrada za<br/>YogaSMC", "ftag_7": "GPL-2.0", "f_8": "SwiftUI + C++ kext", "q_1": "Která Lenova jsou podporovaná?", "a_1": "IdeaPad, Yoga i ThinkPad s IdeaVPC, ThinkVPC, DYTC v4/v5, WMI a HIDD.", "q_2": "Jak přidám LenSMC.kext?", "a_2": "Dej LenSMC.kext do EFI/OC/Kexts (starý YogaSMC.kext smaž) a v config.plist ho dej až za Lilu a VirtualSMC.", "q_3": "Jede appka i se starým YogaSMC.kext?", "a_3": "Jo, LenSMC.app funguje s oběma.", "q_4": "Umí omezit nabíjení na 60 %?", "a_4": "Jo. Úsporu baterie (~60 %), Rapid Charge, Always-On USB i Fn+Q přepneš přímo v appce nebo Menu Baru.", "studio_Moshi": "Plovoucí launcher aplikací pro macOS. Rychlý, lehký, bez balastu.", "studio_Glyph": "Výměna ikon aplikací, složek i systémových balíčků na pár kliků.", "studio_Aera": "Okamžité 0 ms puštění při tažení na trackpadu pro macOS a OpenCore.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
+    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "Kext + Companion App", "h1_1": "Lenovo hardware,", "h1_2": "controlled", "h1_3": "on macOS.", "heroSub": "Updated Lenovo SMC kext and native companion app.", "story1": "Lenovo laptops on macOS deserved proper model detection and simple controls.", "story2": "Thermals, 60% battery cap, Fn+Q, and clean HUDs in one place.", "ctaDownload": "Download LenSMC", "ctaGithub": "GitHub", "metaReq": "macOS 13+ · OpenCore", "metaVer": "v1.0.0", "metaAlt": "LenSMC.kext", "metaRel": "Releases", "metaExtra": "65+ Lenovo models · 16 languages · MIT / GPL-2.0", "featHeading": "What's inside", "langHeading": "Supported Languages", "faqLink": "Issues on GitHub →", "dlHeading": "Get LenSMC for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dashboard": "Dashboard", "tab_power": "Power", "tab_controls": "Controls", "tab_menubar": "Menu Bar", "f_1": "65+ Lenovo models", "f_2": "60% battery<br/>conservation", "f_3": "DYTC modes<br/>(Fn+Q)", "ftag_3": "v4 / v5", "f_4": "Keyboard backlight<br/>&amp; Fn Lock", "f_5": "Localized Fn HUD", "ftag_5": "16 langs", "f_6": "Menu bar stats", "f_7": "Drop-in over<br/>YogaSMC", "ftag_7": "GPL-2.0", "f_8": "SwiftUI + C++ kext", "q_1": "Which Lenovo laptops work?", "a_1": "IdeaPad, Yoga, and ThinkPad models with IdeaVPC, ThinkVPC, DYTC v4/v5, WMI, and HIDD.", "q_2": "How do I install LenSMC.kext?", "a_2": "Drop LenSMC.kext into EFI/OC/Kexts (remove old YogaSMC.kext) and load it after Lilu and VirtualSMC in config.plist.", "q_3": "Does the app work with YogaSMC.kext?", "a_3": "Yes, LenSMC.app talks to both LenSMC.kext and older YogaSMC.kext.", "q_4": "Can it cap charging at 60%?", "a_4": "Yes. Toggle Conservation Mode, Rapid Charge, Always-On USB, and Fn+Q profiles right from the app or Menu Bar.", "studio_Moshi": "Floating app launcher for macOS. Fast, light, no clutter.", "studio_Glyph": "Swap app, folder, and system SSV icons in a few clicks.", "studio_Aera": "0 ms trackpad drag release on macOS and OpenCore.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "Kext + Ovládací appka", "h1_1": "Lenovo hardware,", "h1_2": "pod kontrolou", "h1_3": "v macOS.", "heroSub": "Novější Lenovo SMC kext a nativní ovládací aplikace.", "story1": "Notebooky Lenovo na macOS chtěly přesnou detekci a jednoduché ovládání.", "story2": "Teploty, 60% limit baterie, Fn+Q a přehledný HUD na jednom místě.", "ctaDownload": "Stáhnout LenSMC", "ctaGithub": "GitHub", "metaReq": "macOS 13+ · OpenCore", "metaVer": "v1.0.0", "metaAlt": "LenSMC.kext", "metaRel": "Verze", "metaExtra": "65+ modelů Lenovo · 16 jazyků · MIT / GPL-2.0", "featHeading": "Co umí", "langHeading": "Podporované jazyky", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout LenSMC pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_dashboard": "Přehled", "tab_power": "Napájení", "tab_controls": "Ovládání", "tab_menubar": "Menu Bar", "f_1": "Detekce 65+ modelů", "f_2": "Ochrana baterie<br/>(~60 %)", "f_3": "DYTC profily<br/>(Fn+Q)", "ftag_3": "v4 / v5", "f_4": "Podsvícení<br/>a Fn Lock", "f_5": "Lokalizovaný Fn HUD", "ftag_5": "16 jazyků", "f_6": "Živý Menu Bar", "f_7": "Náhrada za<br/>YogaSMC", "ftag_7": "GPL-2.0", "f_8": "SwiftUI + C++ kext", "q_1": "Která Lenova jsou podporovaná?", "a_1": "IdeaPad, Yoga i ThinkPad s IdeaVPC, ThinkVPC, DYTC v4/v5, WMI a HIDD.", "q_2": "Jak přidám LenSMC.kext?", "a_2": "Dej LenSMC.kext do EFI/OC/Kexts (starý YogaSMC.kext smaž) a v config.plist ho dej až za Lilu a VirtualSMC.", "q_3": "Jede appka i se starým YogaSMC.kext?", "a_3": "Jo, LenSMC.app funguje s oběma.", "q_4": "Umí omezit nabíjení na 60 %?", "a_4": "Jo. Úsporu baterie (~60 %), Rapid Charge, Always-On USB i Fn+Q přepneš přímo v appce nebo Menu Baru.", "studio_Moshi": "Plovoucí launcher aplikací pro macOS. Rychlý, lehký, bez balastu.", "studio_Glyph": "Výměna ikon aplikací, složek i systémových balíčků na pár kliků.", "studio_Aera": "Okamžité 0 ms puštění při tažení na trackpadu pro macOS a OpenCore.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
     const htmlKeys = new Set(["f_1", "f_2", "f_3", "f_4", "f_5", "f_6", "f_7", "f_8"]);
     const cliText = "git clone https://github.com/ConradZn/LenSMC && cd LenSMC && ./build_app.sh";
 
-    let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
+    let lang = "en";
 
     function applyLang(l) {
       lang = l;
