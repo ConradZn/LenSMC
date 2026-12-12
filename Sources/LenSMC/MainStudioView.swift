@@ -747,7 +747,7 @@ struct MainStudioView: View {
 
     private var systemTab: some View {
         VStack(spacing: 14) {
-            // 6-Language Selector Card
+            // 16-Language Selector Card
             PlomaBentoCard(accentGlow: PlomaPalette.violet, padding: 18) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
@@ -764,6 +764,7 @@ struct MainStudioView: View {
                     }
 
                     LazyVGrid(columns: [
+                        GridItem(.flexible(), spacing: 8),
                         GridItem(.flexible(), spacing: 8),
                         GridItem(.flexible(), spacing: 8),
                         GridItem(.flexible(), spacing: 8)

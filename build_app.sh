@@ -13,9 +13,9 @@ ASSETS_DIR="$ROOT_DIR/assets"
 
 echo "==> Building $APP_NAME (release)..."
 cd "$ROOT_DIR"
-swift build -c release
+swift build -c release -j 2
 
-BIN_PATH="$(swift build -c release --show-bin-path)/$APP_NAME"
+BIN_PATH="$(swift build -c release -j 2 --show-bin-path)/$APP_NAME"
 if [[ ! -f "$BIN_PATH" ]]; then
     echo "Error: compiled binary not found at $BIN_PATH"
     exit 1
