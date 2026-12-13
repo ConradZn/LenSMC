@@ -36,10 +36,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.updateStatusIcon()
         }
 
-        // Open main LenSMC Studio window on manual launch so the user sees the new interface right away
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-            self?.openStudioWindow()
+        // Silent menu-bar-only startup when launched at login (--background / Login Item)
+        let isBackgroundLaunch = CommandLine.arguments.contains("--background")
+            || CommandLine.arguments.contains("--silent")
+            || Self.wasLaunchedAsLoginItem()
+
+        if !isBackgroundLaunch {
+            // Open main LenSMC Studio window only on manual launch
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                self?.openStudioWindow()
+            }
         }
+    }
+
+    private static func wasLaunchedAsLoginItem() -> Bool {
+        guard let event = NSAppleEventManager.shared().currentAppleEvent,
+              event.eventID == kAEOpenApplication,
+              let prop = event.paramDescriptor(forKeyword: keyAEPropData) else {
+            return false
+        }
+        return prop.enumCodeValue == keyAELaunchedAsLogInItem
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag {
+            openStudioWindow()
+        }
+        return true
     }
 
     func applicationWillTerminate(_ notification: Notification) {
