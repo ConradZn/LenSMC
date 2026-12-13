@@ -1067,9 +1067,17 @@ final class LenovoHardwareBridge: ObservableObject {
         OSDManager.shared.show(icon: icon, title: label, subtitle: effectiveModelName, accent: PlomaPalette.violet, isActive: true)
     }
 
-    // MARK: - Launch at Login
+    // MARK: - Launch at Login (Silent Menu-Bar LaunchAgent)
+
+    private static var launchAgentURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/LaunchAgents/io.github.conradzn.lensmc.plist")
+    }
 
     static func readLaunchAtLoginState() -> Bool {
+        if FileManager.default.fileExists(atPath: launchAgentURL.path) {
+            return true
+        }
         if #available(macOS 13.0, *) {
             return SMAppService.mainApp.status == .enabled
         }
@@ -1077,18 +1085,33 @@ final class LenovoHardwareBridge: ObservableObject {
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
-        if #available(macOS 13.0, *) {
-            do {
-                if enabled {
-                    try SMAppService.mainApp.register()
-                } else {
-                    try SMAppService.mainApp.unregister()
-                }
-                launchAtLogin = Self.readLaunchAtLoginState()
-            } catch {
-                launchAtLogin = Self.readLaunchAtLoginState()
+        let fm = FileManager.default
+        let url = Self.launchAgentURL
+        if enabled {
+            // Unregister legacy SMAppService entry if present to avoid double launch
+            if #available(macOS 13.0, *) {
+                try? SMAppService.mainApp.unregister()
+            }
+            let dir = url.deletingLastPathComponent()
+            try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            let execPath = Bundle.main.executablePath ?? "/Applications/LenSMC.app/Contents/MacOS/LenSMC"
+            let plist: [String: Any] = [
+                "Label": "io.github.conradzn.lensmc",
+                "ProgramArguments": [execPath, "--background"],
+                "RunAtLoad": true,
+                "KeepAlive": false,
+                "ProcessType": "Interactive"
+            ]
+            if let data = try? PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0) {
+                try? data.write(to: url, options: .atomic)
+            }
+        } else {
+            try? fm.removeItem(at: url)
+            if #available(macOS 13.0, *) {
+                try? SMAppService.mainApp.unregister()
             }
         }
+        launchAtLogin = Self.readLaunchAtLoginState()
     }
 
     // MARK: - GitHub Release Update Checker
