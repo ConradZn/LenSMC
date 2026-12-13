@@ -123,15 +123,17 @@ struct MainStudioView: View {
                                 .fill(
                                     isSelected
                                         ? AnyShapeStyle(LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing))
-                                        : AnyShapeStyle(Color.clear)
+                                        : AnyShapeStyle(Color.white.opacity(0.001))
                                 )
                         )
                         .overlay(
                             Capsule(style: .continuous)
                                 .strokeBorder(isSelected ? Color.white.opacity(0.20) : Color.clear, lineWidth: 0.8)
                         )
+                        .contentShape(Capsule(style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .contentShape(Capsule(style: .continuous))
                 }
             }
             .padding(4)
@@ -183,9 +185,11 @@ struct MainStudioView: View {
                     .padding(.vertical, 5.5)
                     .background(PlomaPalette.surface, in: Capsule())
                     .overlay(Capsule().strokeBorder(PlomaPalette.borderBright, lineWidth: 1))
+                    .contentShape(Capsule())
                 }
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
+                .contentShape(Capsule())
                 .fixedSize(horizontal: true, vertical: false)
             }
             .fixedSize(horizontal: true, vertical: false)
@@ -800,8 +804,10 @@ struct MainStudioView: View {
                                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                                         .strokeBorder(selected ? Color.white.opacity(0.25) : PlomaPalette.border, lineWidth: 1)
                                 )
+                                .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                             }
                             .buttonStyle(.plain)
+                            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
                     }
                 }
@@ -902,8 +908,10 @@ struct MainStudioView: View {
                                 LinearGradient(colors: [PlomaPalette.emerald, Color.white], startPoint: .leading, endPoint: .trailing),
                                 in: Capsule()
                             )
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
+                        .contentShape(Capsule())
                     }
 
                     Button {
@@ -928,8 +936,10 @@ struct MainStudioView: View {
                             LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
                             in: Capsule()
                         )
+                        .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .contentShape(Capsule())
                     .disabled(bridge.updateState == .checking)
                 }
             }
@@ -964,8 +974,10 @@ struct MainStudioView: View {
                                 LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
                                 in: Capsule()
                             )
+                            .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
+                        .contentShape(Capsule())
                     }
 
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 9) {
@@ -1075,9 +1087,11 @@ struct MainStudioView: View {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(isActive ? tint.opacity(0.55) : PlomaPalette.border, lineWidth: 1.1)
             )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(canSwitch ? 1.0 : 0.45)
         }
         .buttonStyle(.plain)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func backlightCard(level: Int, title: String, icon: String) -> some View {
@@ -1110,9 +1124,11 @@ struct MainStudioView: View {
                     .strokeBorder(isSelected ? Color.white.opacity(0.24) : PlomaPalette.border, lineWidth: 1)
             )
             .shadow(color: isSelected ? PlomaPalette.violet.opacity(0.35) : .clear, radius: 10, y: 4)
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .opacity(disabled ? 0.45 : 1.0)
         }
         .buttonStyle(.plain)
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func capabilityChip(icon: String, title: String, enabled: Bool) -> some View {
@@ -1151,8 +1167,10 @@ struct MainStudioView: View {
             .padding(.vertical, 8)
             .background(PlomaPalette.violet.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(PlomaPalette.violet.opacity(0.32), lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
+        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func diagRow(label: String, value: String) -> some View {

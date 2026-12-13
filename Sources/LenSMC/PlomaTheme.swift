@@ -165,9 +165,11 @@ struct PlomaPillToggle: View {
                     .shadow(color: Color.black.opacity(0.35), radius: 2, y: 1)
                     .padding(3)
             }
+            .contentShape(Capsule(style: .continuous))
             .animation(.spring(response: 0.22, dampingFraction: 0.82), value: isOn)
         }
         .buttonStyle(.plain)
+        .contentShape(Capsule(style: .continuous))
         .opacity(disabled ? 0.38 : 1.0)
     }
 }
@@ -212,15 +214,17 @@ struct PlomaSegmentedBar<Option: Hashable>: View {
                             .fill(
                                 isSelected
                                     ? AnyShapeStyle(LinearGradient(colors: [Color.white, tint], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                    : AnyShapeStyle(Color.clear)
+                                    : AnyShapeStyle(Color.white.opacity(0.001))
                             )
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .strokeBorder(isSelected ? Color.white.opacity(0.18) : Color.clear, lineWidth: 0.8)
                     )
+                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
         .padding(4)
