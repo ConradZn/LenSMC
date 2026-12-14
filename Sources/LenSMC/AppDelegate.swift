@@ -24,7 +24,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             reason: "Deliver instant hardware hotkey HUD overlays"
         )
         NSApp.setActivationPolicy(.accessory)
-        NSApp.applicationIconImage = LenSMCIcon.fullColorNSImage(size: 512)
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let img = NSImage(contentsOf: iconURL) {
+            NSApp.applicationIconImage = img
+        } else {
+            NSApp.applicationIconImage = LenSMCIcon.fullColorNSImage(size: 512, padded: true)
+        }
 
         setupStatusItem()
         setupMenuPanel()
