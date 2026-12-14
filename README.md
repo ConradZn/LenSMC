@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-1024.png?v=3d5" width="112" height="112" alt="LenSMC Icon" />
+  <img src="assets/icon-1024.png?v=7" width="112" height="112" alt="LenSMC Icon" />
 </p>
 
 <h1 align="center">LenSMC</h1>
