@@ -66,7 +66,11 @@ if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-scr
     let bridge = LenovoHardwareBridge()
     let prevLang = bridge.language
     bridge.language = .en
-    RunLoop.main.run(until: Date().addingTimeInterval(0.35))
+    // Wait up to 2.5s for live LenSMC.kext / SMC sensors & battery info to populate
+    for _ in 0..<25 {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.10))
+        if bridge.battery.percent > 0 && bridge.cpuTempC != nil { break }
+    }
 
     func capture<V: View>(_ view: V, size: NSSize, filename: String) {
         let host = NSHostingView(rootView: view)
