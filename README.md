@@ -1,5 +1,5 @@
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/icon-macos-dark.png?v=15" /><img src="assets/icon-macos-light.png?v=15" width="128" height="128" alt="LenSMC Icon" /></picture>
+  <img src=\"assets/icon-macos.png?v=16\" width=\"112\" height=\"112\" alt=\"LenSMC Icon\" />
 </p>
 
 <h1 align="center">LenSMC</h1>
@@ -100,7 +100,7 @@ cd LenSMC
 - **`LenSMC.kext`** (`Kext/`): [GPL-2.0](Kext/LICENSE) — derived from [YogaSMC](https://github.com/zhen-zen/YogaSMC) by Zhen
 
 <p align="center">
-  <a href="https://buymeacoffee.com/ieu8wenfjg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner-dark.png?v=15" /><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner-light.png?v=15" width="760" alt="Support ConradZn on Buy Me a Coffee" /></picture></a>
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src=\"https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=16\" width=\"760\" alt=\"Support ConradZn on Buy Me a Coffee\" /></a>
 </p>
 
 <p align="center">
