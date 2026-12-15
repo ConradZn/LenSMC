@@ -29,7 +29,7 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/dashboard.png?v=3d5" width="880" alt="LenSMC Dashboard" />
+  <img src="docs/screenshots/dashboard.png?v=20" width="880" alt="LenSMC Dashboard" />
   <br/>
   <sub><strong>Dashboard</strong> — Hardware model detection, CPU &amp; battery thermals, charge ring, and quick hardware toggles.</sub>
 </p>
@@ -37,18 +37,18 @@
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="docs/screenshots/power.png?v=3d5" width="100%" alt="LenSMC Power and Battery" /><br/>
+      <img src="docs/screenshots/power.png?v=20" width="100%" alt="LenSMC Power and Battery" /><br/>
       <sub><strong>Power &amp; Battery</strong> — Conservation (~60%), Rapid Charge, DYTC thermal profiles (<code>Fn+Q</code>), and <code>AppleSmartBattery</code> telemetry.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/screenshots/controls.png?v=3d5" width="100%" alt="LenSMC Controls and HUD" /><br/>
+      <img src="docs/screenshots/controls.png?v=20" width="100%" alt="LenSMC Controls and HUD" /><br/>
       <sub><strong>Controls &amp; HUD</strong> — 3-level keyboard backlight, Fn Lock, Always-On USB, and localized HUD overlay previews.</sub>
     </td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="docs/screenshots/menubar.png?v=3d5" width="320" alt="LenSMC Menu Bar Panel" />
+  <img src="docs/screenshots/menubar.png?v=20" width="320" alt="LenSMC Menu Bar Panel" />
   <br/>
   <sub><strong>Menu Bar Panel</strong> — CPU temperature, battery state, DYTC mode, keyboard backlight, and 2×2 quick toggles.</sub>
 </p>
