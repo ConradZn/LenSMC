@@ -1,180 +1,156 @@
 import SwiftUI
+import AppKit
 
-/// PrismUI V3 midnight obsidian + subtle spectral background wash & monochrome controls for LenSMC.
+/// Native macOS 26 Tahoe adaptive Apple UI palette for LenSMC.
 enum PlomaPalette {
-    static let obsidian = Color(red: 0.0353, green: 0.0353, blue: 0.0353)   // #090909
-    static let surface = Color(red: 0.0784, green: 0.0784, blue: 0.0863)    // #141416
-    static let surface2 = Color(red: 0.1020, green: 0.1020, blue: 0.1176)   // #1A1A1E
-    static let border = Color.white.opacity(0.09)
-    static let borderBright = Color.white.opacity(0.17)
+    static let obsidian = Color(nsColor: .windowBackgroundColor)
+    static let surface = Color(nsColor: .controlBackgroundColor).opacity(0.65)
+    static let surface2 = Color(nsColor: .quaternaryLabelColor).opacity(0.28)
+    static let border = Color(nsColor: .separatorColor).opacity(0.55)
+    static let borderBright = Color(nsColor: .separatorColor).opacity(0.85)
 
-    static let textPrimary = Color(red: 0.949, green: 0.949, blue: 0.941)   // #F2F2F0
-    static let textSecondary = Color(red: 0.635, green: 0.635, blue: 0.660) // #A2A2A8
-    static let textMuted = Color(red: 0.440, green: 0.440, blue: 0.470)     // #707078
+    static let textPrimary = Color.primary
+    static let textSecondary = Color.secondary
+    static let textMuted = Color.secondary.opacity(0.75)
 
-    // Subtle Pearl Opal background-only tints (#D9E6FF -> #E5DCFF -> #F5E6DC)
-    static let prismCyan = Color(red: 0.851, green: 0.902, blue: 1.000)     // #D9E6FF
-    static let prismMist = Color(red: 0.898, green: 0.863, blue: 1.000)     // #E5DCFF
-    static let prismPeach = Color(red: 0.961, green: 0.902, blue: 0.863)    // #F5E6DC
+    static let prismCyan = Color.accentColor
+    static let prismMist = Color.accentColor
+    static let prismPeach = Color.accentColor
 
-    // Brushed Silver Chrome tokens (kept monochrome on foreground controls)
-    static let violet = Color(red: 0.831, green: 0.839, blue: 0.867)        // #D4D6DD brushed silver
-    static let indigo = Color(red: 0.541, green: 0.557, blue: 0.616)        // #8A8E9D deep chrome
-    static let lilac = Color(red: 0.957, green: 0.965, blue: 0.980)         // #F4F6FA specular platinum
-    static let emerald = Color(red: 0.224, green: 0.851, blue: 0.541)       // #39D98A
-    static let amber = Color(red: 0.980, green: 0.729, blue: 0.278)         // #FABA47
-    static let rose = Color(red: 0.984, green: 0.400, blue: 0.545)          // #FB668B
-    static let sky = Color(red: 0.345, green: 0.733, blue: 0.992)           // #58BBFD
+    static let violet = Color.accentColor
+    static let indigo = Color(nsColor: .systemIndigo)
+    static let lilac = Color.accentColor
+    static let emerald = Color(nsColor: .systemGreen)
+    static let amber = Color(nsColor: .systemOrange)
+    static let rose = Color(nsColor: .systemRed)
+    static let sky = Color(nsColor: .systemBlue)
 
     static var accentGradient: LinearGradient {
-        LinearGradient(colors: [lilac, violet, indigo], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color.accentColor, Color(nsColor: .systemBlue)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
     static var softGlowGradient: LinearGradient {
-        LinearGradient(colors: [lilac.opacity(0.14), violet.opacity(0.06)], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color.accentColor.opacity(0.14), Color.accentColor.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
-/// Shared PrismUI V3 atmospheric background: deep obsidian with subtle ice-blue & warm-amber bottom wash strictly in the background.
+private struct LenVisualEffectFallback: NSViewRepresentable {
+    let cornerRadius: CGFloat
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let v = NSVisualEffectView()
+        v.material = .popover
+        v.blendingMode = .behindWindow
+        v.state = .active
+        v.wantsLayer = true
+        v.layer?.cornerRadius = cornerRadius
+        v.layer?.masksToBounds = true
+        return v
+    }
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+}
+
+struct LenPopoverGlassModifier: ViewModifier {
+    var cornerRadius: CGFloat = 20
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content
+                .background(LenVisualEffectFallback(cornerRadius: cornerRadius))
+                .clipShape(shape)
+                .overlay(shape.strokeBorder(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 0.75))
+        }
+    }
+}
+
+/// Glossy 3D Apple System Settings sidebar icon badge (18×18).
+struct LenSettingsIconBadge: View {
+    let symbol: String
+    let topColor: Color
+    let bottomColor: Color
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 4.8, style: .continuous)
+                .fill(LinearGradient(colors: [topColor, bottomColor], startPoint: .top, endPoint: .bottom))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 4.8, style: .continuous)
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.32), Color.clear], startPoint: .top, endPoint: .center))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 4.8, style: .continuous)
+                        .strokeBorder(Color.white.opacity(0.22), lineWidth: 0.5)
+                )
+                .shadow(color: bottomColor.opacity(0.32), radius: 1.5, y: 0.8)
+
+            Image(systemName: symbol)
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.18), radius: 0.5, y: 0.5)
+        }
+        .frame(width: 18, height: 18)
+    }
+}
+
+/// Adaptive native window/popover background.
 struct PrismV3Background: View {
     var cornerRadius: CGFloat = 20
     var showBorder: Bool = true
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        ZStack {
-            shape.fill(PlomaPalette.obsidian.opacity(cornerRadius > 0 ? 0.97 : 1.0))
-
-            RadialGradient(
-                colors: [PlomaPalette.prismCyan.opacity(0.068), Color.clear],
-                center: .bottomLeading,
-                startRadius: 8,
-                endRadius: cornerRadius > 0 ? 240 : 520
-            )
-            .clipShape(shape)
-
-            RadialGradient(
-                colors: [PlomaPalette.prismMist.opacity(0.052), Color.clear],
-                center: .bottom,
-                startRadius: 6,
-                endRadius: cornerRadius > 0 ? 190 : 380
-            )
-            .clipShape(shape)
-
-            RadialGradient(
-                colors: [PlomaPalette.prismPeach.opacity(0.058), Color.clear],
-                center: .bottomTrailing,
-                startRadius: 8,
-                endRadius: cornerRadius > 0 ? 240 : 520
-            )
-            .clipShape(shape)
-
-            if showBorder && cornerRadius > 0 {
-                shape.strokeBorder(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.18),
-                            Color(red: 0.880, green: 0.920, blue: 1.0).opacity(0.06)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-            }
+        if cornerRadius > 0 {
+            Color.clear
+        } else {
+            Color(nsColor: .windowBackgroundColor)
         }
     }
 }
 
-/// Elevated Ploma Bento Card with optional top-right accent radial glow and subtle glass border.
+/// Native Apple System Settings grouped section card.
 struct PlomaBentoCard<Content: View>: View {
     let accentGlow: Color?
     let padding: CGFloat
     @ViewBuilder let content: () -> Content
 
-    init(accentGlow: Color? = nil, padding: CGFloat = 16, @ViewBuilder content: @escaping () -> Content) {
+    init(accentGlow: Color? = nil, padding: CGFloat = 14, @ViewBuilder content: @escaping () -> Content) {
         self.accentGlow = accentGlow
         self.padding = padding
         self.content = content
     }
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(PlomaPalette.surface)
-                .overlay {
-                    if let glow = accentGlow {
-                        RadialGradient(
-                            colors: [glow.opacity(0.14), Color.clear],
-                            center: .topTrailing,
-                            startRadius: 6,
-                            endRadius: 210
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    }
-                }
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .strokeBorder(
-                            LinearGradient(
-                                colors: [
-                                    (accentGlow ?? Color.white).opacity(accentGlow != nil ? 0.24 : 0.10),
-                                    Color.white.opacity(0.05)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1
-                        )
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        content()
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(shape.fill(PlomaPalette.surface))
+            .overlay(
+                shape.strokeBorder(
+                    accentGlow != nil ? accentGlow!.opacity(0.35) : PlomaPalette.border,
+                    lineWidth: 0.75
                 )
-
-            content()
-                .padding(padding)
-        }
+            )
     }
 }
 
-/// Custom Ploma violet pill toggle switch (no generic macOS blue checkboxes).
+/// Native Apple macOS switch toggle.
 struct PlomaPillToggle: View {
     let isOn: Bool
-    var tint: Color = PlomaPalette.violet
+    var tint: Color = Color.accentColor
     var disabled: Bool = false
     let action: (Bool) -> Void
 
     var body: some View {
-        Button {
-            guard !disabled else { return }
-            action(!isOn)
-        } label: {
-            ZStack(alignment: isOn ? .trailing : .leading) {
-                Capsule(style: .continuous)
-                    .fill(
-                        isOn
-                            ? AnyShapeStyle(LinearGradient(colors: [PlomaPalette.indigo, tint], startPoint: .leading, endPoint: .trailing))
-                            : AnyShapeStyle(Color.white.opacity(0.11))
-                    )
-                    .frame(width: 40, height: 22)
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .strokeBorder(isOn ? tint.opacity(0.55) : Color.white.opacity(0.10), lineWidth: 0.8)
-                    )
-
-                Circle()
-                    .fill(isOn ? PlomaPalette.obsidian : Color.white)
-                    .frame(width: 16, height: 16)
-                    .shadow(color: Color.black.opacity(0.35), radius: 2, y: 1)
-                    .padding(3)
-            }
-            .contentShape(Capsule(style: .continuous))
-            .animation(.spring(response: 0.22, dampingFraction: 0.82), value: isOn)
-        }
-        .buttonStyle(.plain)
-        .contentShape(Capsule(style: .continuous))
-        .opacity(disabled ? 0.38 : 1.0)
+        Toggle("", isOn: Binding(get: { isOn }, set: { guard !disabled else { return }; action($0) }))
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .labelsHidden()
+            .disabled(disabled)
     }
 }
 
-/// Interactive horizontal segmented pill control styled in Ploma obsidian/violet.
+/// Native Apple segmented control bar.
 struct PlomaSegmentedBar<Option: Hashable>: View {
     struct Item: Identifiable {
         let id: Option
@@ -184,12 +160,12 @@ struct PlomaSegmentedBar<Option: Hashable>: View {
 
     let items: [Item]
     let selected: Option
-    var tint: Color = PlomaPalette.violet
+    var tint: Color = Color.accentColor
     var disabled: Bool = false
     let onSelect: (Option) -> Void
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 3) {
             ForEach(items) { item in
                 let isSelected = (item.id == selected)
                 Button {
@@ -205,42 +181,33 @@ struct PlomaSegmentedBar<Option: Hashable>: View {
                             .font(.system(size: 11.5, weight: isSelected ? .semibold : .medium))
                             .lineLimit(1)
                     }
-                    .foregroundColor(isSelected ? PlomaPalette.obsidian : PlomaPalette.textSecondary)
+                    .foregroundColor(isSelected ? .white : .secondary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 7)
+                    .padding(.vertical, 6)
                     .padding(.horizontal, 8)
                     .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(
-                                isSelected
-                                    ? AnyShapeStyle(LinearGradient(colors: [Color.white, tint], startPoint: .topLeading, endPoint: .bottomTrailing))
-                                    : AnyShapeStyle(Color.white.opacity(0.001))
-                            )
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(isSelected ? Color.accentColor : Color.clear)
                     )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(isSelected ? Color.white.opacity(0.18) : Color.clear, lineWidth: 0.8)
-                    )
-                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
         }
-        .padding(4)
+        .padding(3)
         .background(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
-                .fill(PlomaPalette.obsidian)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(PlomaPalette.surface2)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 13, style: .continuous)
-                        .strokeBorder(PlomaPalette.border, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(PlomaPalette.border, lineWidth: 0.75)
                 )
         )
         .opacity(disabled ? 0.45 : 1.0)
     }
 }
 
-/// Compact telemetry status pill badge.
+/// Native capsule status badge.
 struct PlomaStatusBadge: View {
     let icon: String?
     let text: String
@@ -253,7 +220,6 @@ struct PlomaStatusBadge: View {
                 Circle()
                     .fill(color)
                     .frame(width: 6.5, height: 6.5)
-                    .shadow(color: color.opacity(0.8), radius: 3)
             } else if let icon = icon {
                 Image(systemName: icon)
                     .font(.system(size: 10, weight: .semibold))
@@ -261,18 +227,15 @@ struct PlomaStatusBadge: View {
             }
             Text(text)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(PlomaPalette.textPrimary)
+                .foregroundStyle(.primary)
                 .lineLimit(1)
         }
         .padding(.horizontal, 9)
-        .padding(.vertical, 4.5)
+        .padding(.vertical, 4)
         .background(
             Capsule(style: .continuous)
-                .fill(color.opacity(0.13))
-                .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(color.opacity(0.32), lineWidth: 0.8)
-                )
+                .fill(color.opacity(0.14))
+                .overlay(Capsule().strokeBorder(color.opacity(0.32), lineWidth: 0.75))
         )
     }
 }

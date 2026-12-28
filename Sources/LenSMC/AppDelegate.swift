@@ -127,7 +127,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isReleasedWhenClosed = false
-        panel.appearance = NSAppearance(named: .darkAqua)
 
         let container = NSView(frame: panel.contentRect(forFrameRect: panel.frame))
         container.wantsLayer = true
@@ -239,12 +238,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             defer: false
         )
         win.title = "LenSMC"
-        win.titleVisibility = .hidden
-        win.titlebarAppearsTransparent = true
-        win.isMovableByWindowBackground = true
-        win.backgroundColor = NSColor(red: 0.0275, green: 0.0353, blue: 0.0510, alpha: 1.0)
-        win.appearance = NSAppearance(named: .darkAqua)
-        win.minSize = NSSize(width: 880, height: 590)
+        win.toolbarStyle = .unified
+        win.minSize = NSSize(width: 860, height: 580)
         win.isReleasedWhenClosed = false
         win.delegate = self
         win.contentViewController = hosting

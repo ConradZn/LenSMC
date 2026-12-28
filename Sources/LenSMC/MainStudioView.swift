@@ -43,156 +43,108 @@ struct MainStudioView: View {
     private var t: LenL10n { bridge.l10n }
 
     var body: some View {
-        ZStack {
-            // PrismUI V3 Obsidian Canvas + subtle spectral background wash only
-            PrismV3Background(cornerRadius: 0, showBorder: false)
-                .ignoresSafeArea()
+        NavigationSplitView {
+            List(selection: Binding<LenStudioTab?>(
+                get: { selectedTab },
+                set: { if let v = $0 { selectedTab = v } }
+            )) {
+                HStack(spacing: 11) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 40, height: 40)
 
-            VStack(spacing: 0) {
-                topNavigationBar
-                    .padding(.top, 28)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 12)
-
-                ScrollView(.vertical, showsIndicators: false) {
-                    VStack(spacing: 14) {
-                        switch selectedTab {
-                        case .dashboard:
-                            dashboardTab
-                        case .power:
-                            powerTab
-                        case .controls:
-                            controlsTab
-                        case .system:
-                            systemTab
-                        }
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        Text("LenSMC")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.primary)
+                        Text(bridge.effectiveModelName)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 22)
+                    Spacer(minLength: 0)
                 }
-            }
-        }
-        .frame(minWidth: 880, minHeight: 590)
-        .preferredColorScheme(.dark)
-    }
+                .padding(.vertical, 4)
+                .listRowSeparator(.hidden)
 
-    // MARK: - Top Floating Pill Navigation Bar (No Left Sidebar!)
-
-    private var topNavigationBar: some View {
-        HStack(spacing: 12) {
-            // Brand mark
-            HStack(spacing: 9) {
-                LenSMCIconView(size: 30)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("LenSMC")
-                        .font(.system(size: 14.5, weight: .bold))
-                        .foregroundColor(PlomaPalette.textPrimary)
-                        .lineLimit(1)
-                    Text("developed by ConradZn")
-                        .font(.system(size: 9.5, weight: .medium))
-                        .foregroundColor(PlomaPalette.lilac.opacity(0.85))
-                        .lineLimit(1)
-                }
-            }
-            .fixedSize(horizontal: true, vertical: false)
-
-            Spacer(minLength: 8)
-
-            // Center Floating Pill Tabs (single-line, never wraps)
-            HStack(spacing: 3) {
-                ForEach(LenStudioTab.allCases) { tab in
-                    let isSelected = (selectedTab == tab)
-                    Button {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) {
-                            selectedTab = tab
-                        }
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: tab.icon)
-                                .font(.system(size: 11, weight: .semibold))
-                            Text(tab.title(t))
-                                .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
-                                .lineLimit(1)
-                        }
-                        .fixedSize(horizontal: true, vertical: false)
-                        .foregroundColor(isSelected ? PlomaPalette.obsidian : PlomaPalette.textSecondary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(
-                                    isSelected
-                                        ? AnyShapeStyle(LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing))
-                                        : AnyShapeStyle(Color.white.opacity(0.001))
-                                )
-                        )
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .strokeBorder(isSelected ? Color.white.opacity(0.20) : Color.clear, lineWidth: 0.8)
-                        )
-                        .contentShape(Capsule(style: .continuous))
+                Section("Hardware") {
+                    ForEach([LenStudioTab.dashboard, .power, .controls]) { tab in
+                        sidebarRow(tab).tag(tab)
                     }
-                    .buttonStyle(.plain)
-                    .contentShape(Capsule(style: .continuous))
+                }
+
+                Section("System") {
+                    sidebarRow(.system).tag(LenStudioTab.system)
                 }
             }
-            .padding(4)
-            .background(
-                Capsule(style: .continuous)
-                    .fill(PlomaPalette.surface)
-                    .overlay(Capsule(style: .continuous).strokeBorder(PlomaPalette.border, lineWidth: 1))
-            )
-            .fixedSize(horizontal: true, vertical: false)
+            .listStyle(.sidebar)
+            .navigationSplitViewColumnWidth(min: 205, ideal: 220, max: 245)
+        } detail: {
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 14) {
+                    switch selectedTab {
+                    case .dashboard:
+                        dashboardTab
+                    case .power:
+                        powerTab
+                    case .controls:
+                        controlsTab
+                    case .system:
+                        systemTab
+                    }
+                }
+                .padding(.horizontal, 22)
+                .padding(.vertical, 16)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .navigationTitle(selectedTab.title(t))
+            .toolbar {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    PlomaStatusBadge(
+                        icon: nil,
+                        text: bridge.isDriverConnected ? t.kextConnected : t.kextDisconnected,
+                        color: bridge.isDriverConnected ? PlomaPalette.emerald : PlomaPalette.amber,
+                        pulsingDot: true
+                    )
 
-            Spacer(minLength: 8)
-
-            // Right: Driver Status + Fully Visible Language Pill
-            HStack(spacing: 8) {
-                PlomaStatusBadge(
-                    icon: nil,
-                    text: bridge.isDriverConnected ? t.kextConnected : t.kextDisconnected,
-                    color: bridge.isDriverConnected ? PlomaPalette.emerald : PlomaPalette.amber,
-                    pulsingDot: true
-                )
-                .fixedSize(horizontal: true, vertical: false)
-
-                Menu {
-                    ForEach(LenLanguage.allCases) { lang in
-                        Button {
-                            bridge.language = lang
-                        } label: {
-                            HStack {
-                                Text("\(lang.shortCode) · \(lang.displayName)")
-                                if bridge.language == lang {
-                                    Image(systemName: "checkmark")
+                    Menu {
+                        ForEach(LenLanguage.allCases) { lang in
+                            Button {
+                                bridge.language = lang
+                            } label: {
+                                HStack {
+                                    Text("\(lang.shortCode) · \(lang.displayName)")
+                                    if bridge.language == lang {
+                                        Image(systemName: "checkmark")
+                                    }
                                 }
                             }
                         }
+                    } label: {
+                        Label(bridge.language.shortCode, systemImage: "globe")
                     }
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "globe")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(PlomaPalette.lilac)
-                        Text(bridge.language.shortCode)
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(PlomaPalette.textPrimary)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 8.5, weight: .bold))
-                            .foregroundColor(PlomaPalette.textSecondary)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5.5)
-                    .background(PlomaPalette.surface, in: Capsule())
-                    .overlay(Capsule().strokeBorder(PlomaPalette.borderBright, lineWidth: 1))
-                    .contentShape(Capsule())
                 }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .contentShape(Capsule())
-                .fixedSize(horizontal: true, vertical: false)
             }
-            .fixedSize(horizontal: true, vertical: false)
+        }
+        .frame(minWidth: 860, minHeight: 580)
+    }
+
+    private func sidebarRow(_ tab: LenStudioTab) -> some View {
+        let colors: (Color, Color) = {
+            switch tab {
+            case .dashboard: return (Color(red: 0.14, green: 0.62, blue: 1.0), Color(red: 0.02, green: 0.44, blue: 0.94))
+            case .power:     return (Color(red: 0.24, green: 0.84, blue: 0.44), Color(red: 0.12, green: 0.68, blue: 0.30))
+            case .controls:  return (Color(red: 1.0, green: 0.62, blue: 0.16), Color(red: 0.92, green: 0.44, blue: 0.04))
+            case .system:    return (Color(red: 0.56, green: 0.58, blue: 0.62), Color(red: 0.38, green: 0.40, blue: 0.44))
+            }
+        }()
+        return HStack(spacing: 8) {
+            LenSettingsIconBadge(symbol: tab.icon, topColor: colors.0, bottomColor: colors.1)
+            Text(tab.title(t))
+                .font(.system(size: 13))
+                .lineLimit(1)
         }
     }
 

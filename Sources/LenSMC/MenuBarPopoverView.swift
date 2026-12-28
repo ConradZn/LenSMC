@@ -16,7 +16,10 @@ struct MenuBarPopoverView: View {
             VStack(spacing: 12) {
                 // Header: L✦ Icon + LenSMC + Exact Model + Driver Status
                 HStack(spacing: 10) {
-                    LenSMCIconView(size: 36)
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 38, height: 38)
 
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 5) {
@@ -198,19 +201,15 @@ struct MenuBarPopoverView: View {
 
                     Button(action: onOpenStudio) {
                         HStack(spacing: 5) {
-                            PlomaStarShape()
-                                .fill(Color.white)
-                                .frame(width: 10, height: 10)
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.system(size: 11, weight: .semibold))
                             Text(t.openStudio)
                                 .font(.system(size: 11.5, weight: .semibold))
                         }
-                        .foregroundColor(PlomaPalette.obsidian)
+                        .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7.5)
-                        .background(
-                            LinearGradient(colors: [Color.white, PlomaPalette.violet], startPoint: .leading, endPoint: .trailing),
-                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        )
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -248,6 +247,7 @@ struct MenuBarPopoverView: View {
             .padding(14)
         }
         .frame(width: 342)
+        .modifier(LenPopoverGlassModifier())
     }
 
     private var cpuTint: Color {
