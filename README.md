@@ -76,7 +76,7 @@ LenSMC continues the **[YogaSMC](https://github.com/zhen-zen/YogaSMC)** driver s
 
 ### 2. Companion App (`LenSMC.app`)
 1. Quit any previous YogaSMC menu bar app.
-2. Download **`LenSMC-v1.0.dmg`** from [Releases](https://github.com/ConradZn/LenSMC/releases/latest) and drag `LenSMC.app` to `/Applications`.
+2. Download **`LenSMC-v1.1.dmg`** from [Releases](https://github.com/ConradZn/LenSMC/releases/latest) and drag `LenSMC.app` to `/Applications`.
 3. Open **LenSMC** — system language and laptop model are detected automatically.
 
 ---

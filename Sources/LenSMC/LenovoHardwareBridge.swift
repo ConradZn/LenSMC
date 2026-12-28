@@ -103,7 +103,7 @@ final class LenovoHardwareBridge: ObservableObject {
     @Published var updateState: LenUpdateState = .idle
 
     var currentAppVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.0.0"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "1.1.0"
     }
 
     var onOpenStudioRequested: (() -> Void)?

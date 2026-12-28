@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="LenSMC"
 BUNDLE_ID="io.github.conradzn.lensmc"
-VERSION="1.0.0"
-BUILD_NUM="1"
+VERSION="1.1.0"
+BUILD_NUM="2"
 
 BUILD_DIR="$ROOT_DIR/build"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
@@ -111,5 +111,13 @@ EOF
 
 echo "==> Ad-hoc code signing $APP_BUNDLE..."
 codesign --force --deep --sign - "$APP_BUNDLE"
+
+rm -f "$BUILD_DIR/LenSMC-v1.1.zip" "$BUILD_DIR/LenSMC-v1.1.dmg"
+ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$BUILD_DIR/LenSMC-v1.1.zip"
+DMG_STAGING="$(mktemp -d)"
+cp -R "$APP_BUNDLE" "$DMG_STAGING/LenSMC.app"
+ln -s /Applications "$DMG_STAGING/Applications"
+hdiutil create -volname "LenSMC" -srcfolder "$DMG_STAGING" -ov -format UDZO "$BUILD_DIR/LenSMC-v1.1.dmg" >/dev/null
+rm -rf "$DMG_STAGING"
 
 echo "==> Built successfully: $APP_BUNDLE"
